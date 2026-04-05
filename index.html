@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học tiếng Anh: Modern Company Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <style>
+        /* Toàn bộ UI dùng font Arial thẳng, dễ đọc */
+        * {
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-style: normal !important;
+        }
+
+        body { 
+            background-color: #f1f5f9; 
+            height: 100vh; 
+            overflow: hidden; 
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* Nội dung bài đọc/văn bản cột trái - Size chuẩn 1.1rem */
+        .article-content, .article-content p, .article-content span { 
+            font-family: 'Merriweather', serif !important; 
+            line-height: 1.8; 
+            font-size: 1.1rem; 
+        }
+
+        .scroll-container { 
+            height: calc(100vh - 220px); 
+            overflow-y: auto; 
+        }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* Khung Tiếng Việt Luyện Dịch (Cũ) / Tiêu đề */
+        .translation-prompt-box { 
+            background-color: #5850ec; 
+            border-radius: 9999px; 
+            padding: 1.2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            width: 100%;
+        }
+
+        .vi-translation-text { 
+            color: #ffffff; 
+            font-weight: 700; 
+            font-size: 1.25rem; 
+            line-height: 1.4;
+        }
+
+        /* Nút điều hướng */
+        .nav-pill { 
+            transition: all 0.3s; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            font-weight: 700 !important; 
+            color: #4338ca;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            font-size: 1rem;
+        }
+        .nav-pill:hover { background-color: #f1f5f9; }
+        .nav-pill.active {
+            background-color: #5850ec !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(88, 80, 236, 0.3);
+            border-color: #5850ec !important;
+        }
+
+        /* Khung nhập liệu Grammar (Pill tím mỏng) */
+        .grammar-input {
+            display: inline-block;
+            min-width: 200px;
+            padding: 2px 25px;
+            border: none;
+            border-radius: 9999px;
+            outline: none;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            margin: 12px 15px; 
+            font-size: 1.15rem;
+            background-color: #5850ec; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            vertical-align: middle; 
+            line-height: 1.5;
+        }
+        .grammar-input::placeholder { color: rgba(255,255,255,0.4); font-weight: 400; font-size: 0.9rem; }
+        .grammar-input.orange-sample { background-color: #f97316; }
+
+        /* Dictation Input (Bài Nghe) */
+        .dictation-input {
+            width: 100%;
+            padding: 12px 20px 12px 48px;
+            border: 1px solid #e2e8f0; /* Giống viền của thanh điều hướng */
+            border-radius: 9999px;
+            outline: none;
+            color: #4338ca; /* Màu tím/xanh đậm giống Bài luyện đọc 1 */
+            font-weight: 700 !important; /* Đưa về 700 (Bold chuẩn) để khắc phục lỗi chữ nhòe/viền bóng */
+            background-color: #ffffff; /* Nền trắng */
+            text-align: left;
+            margin: 0;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); /* Bóng mờ nhẹ */
+            font-size: 1.15rem;
+        }
+        .dictation-input::placeholder { color: #cbd5e1; font-weight: 400 !important; }
+        .dictation-input:focus { border-color: #4338ca; box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.15); }
+
+        /* Custom Audio Player */
+        .custom-audio-wrapper audio {
+            width: 100%;
+            height: 45px;
+            outline: none;
+        }
+        .custom-audio-wrapper audio::-webkit-media-controls-panel,
+        .custom-audio-wrapper audio::-webkit-media-controls-enclosure {
+            background-color: transparent;
+        }
+
+        /* Card bài tập (Nền trắng) */
+        .grammar-item-card {
+            background-color: white;
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .writing-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.2s;
+            font-size: 1.15rem;
+            background-color: white;
+        }
+        
+        .header-title { font-weight: 700 !important; font-size: 1.8rem; }
+
+        #global-submit-btn {
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            height: 60px;
+            background-color: #c2410c;
+            color: white;
+            border-radius: 12px;
+            padding: 0 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Bảng Grammar - Đồng bộ 1.25rem cho tất cả cột */
+        .grammar-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .grammar-table th { background-color: #5850ec; color: white; padding: 15px; text-align: center; border: 1px solid #cbd5e1; text-transform: uppercase; font-size: 1rem; }
+        .grammar-table td { 
+            padding: 18px; 
+            border: 1px solid #cbd5e1; 
+            vertical-align: middle; 
+            font-size: 1.25rem !important; 
+            color: #1e293b;
+            line-height: 1.4;
+        }
+        .grammar-table td:first-child { font-weight: 700; color: #5850ec; text-align: center; width: 140px; }
+        .grammar-table td:nth-child(2) { 
+            font-style: italic; 
+            font-weight: 700; 
+            white-space: nowrap; 
+        }
+        .grammar-table tr:nth-child(even) { background-color: #f8fafc; }
+        
+        /* Grid Layout đặc biệt cho tab Grammar (65/35) */
+        .grammar-grid { grid-template-columns: 1fr; }
+        @media (min-width: 1024px) {
+            .grammar-grid { grid-template-columns: 65% 35% !important; }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .correct-bg { background-color: #ecfdf5; border-left: 8px solid #10b981; }
+        .wrong-bg { background-color: #fef2f2; border-left: 8px solid #ef4444; }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Header -->
+    <header class="bg-[#c2410c] text-white p-4 md:px-12 flex flex-col md:flex-row justify-between items-center shrink-0 shadow-md">
+        <div class="overflow-hidden w-full md:w-auto text-center md:text-left">
+            <h1 id="main-title" class="header-title uppercase tracking-tight">LANGUAGE LEARNING CENTER</h1>
+            <p id="sub-title" class="text-orange-100 text-xs md:text-sm font-bold opacity-90 uppercase tracking-widest">Professional English Course</p>
+        </div>
+        <div class="hidden lg:block">
+            <span class="bg-white/20 px-5 py-1.5 rounded-full text-[11px] font-bold tracking-tighter uppercase border border-white/30">Session 1: Operations & Grammar</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white p-3 border-b border-gray-200 flex justify-center gap-2 md:gap-4 shadow-sm shrink-0 overflow-x-auto no-scrollbar">
+        <button onclick="switchLesson(0)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-0">Từ vựng</button>
+        <button onclick="switchLesson(1)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-1">Bài luyện đọc 2</button>
+        <button onclick="switchLesson(2)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-2">Bài luyện đọc 3</button>
+        <button onclick="switchLesson(3)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm active" id="btn-3">Bài luyện nghe</button>
+        <button onclick="switchLesson(4)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-4">Luyện phản xạ từ vựng</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-container" class="flex-grow grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-white">
+        <!-- Left Column -->
+        <section class="scroll-container p-6 md:p-10 border-r border-gray-100 bg-white fade-in" id="left-column">
+            <div class="flex items-center gap-2 mb-6 text-orange-600 border-b-2 border-orange-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <h3 id="left-heading" class="font-bold uppercase tracking-widest text-sm text-slate-500">Nội dung học tập</h3>
+            </div>
+            <article id="passage-content" class="article-content text-gray-800 space-y-6">
+                <!-- JS Inject -->
+            </article>
+        </section>
+
+        <!-- Right Column -->
+        <section class="scroll-container p-6 md:p-10 bg-slate-50/50 fade-in" id="right-column">
+            <div class="flex items-center gap-2 mb-6 text-indigo-600 border-b-2 border-indigo-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <h3 id="right-title" class="font-bold uppercase tracking-widest text-sm text-slate-500">Phần làm bài</h3>
+            </div>
+            <div id="content-box" class="space-y-10 pb-10">
+                <!-- JS Inject -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Final Result Screen (Hidden by default) -->
+    <section id="final-screen" class="hidden flex-grow flex-col items-center justify-center bg-slate-50 p-6 z-50">
+        <div class="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl text-center max-w-3xl w-full border-2 border-indigo-50 fade-in relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-[#c2410c] to-indigo-600"></div>
+            <span class="text-[6rem] mb-6 block drop-shadow-md">🎉</span>
+            <h2 id="final-title" class="text-4xl md:text-5xl font-extrabold text-indigo-900 mb-6 uppercase tracking-tight">Đã nộp bài thành công!</h2>
+            <p id="final-subtitle" class="text-xl md:text-2xl text-slate-600 font-bold mb-10">Kết quả của bạn đã được ghi nhận lên hệ thống.</p>
+            
+            <div class="inline-block bg-indigo-50 border-4 border-indigo-100 rounded-[2.5rem] px-16 py-8 mb-10 shadow-inner">
+                <p class="text-lg font-bold text-indigo-500 uppercase tracking-widest mb-3">Điểm số đạt được</p>
+                <p id="final-score-display" class="text-6xl md:text-7xl font-black text-indigo-700 drop-shadow-sm"></p>
+            </div>
+            
+            <p class="text-xl text-slate-500 font-bold bg-slate-100 py-4 px-8 rounded-full inline-block">Bạn có thể đóng tab này lại để kết thúc.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="main-footer" class="shrink-0 bg-white border-t p-4 md:px-12 flex flex-col md:flex-row justify-between items-center gap-6 shadow-inner">
+        <div id="input-area" class="flex flex-col md:flex-row items-center gap-6 w-full md:w-auto">
+            <input type="text" id="user-name" class="w-full md:w-[400px] p-4 border-2 border-orange-200 rounded-xl text-center font-bold text-xl outline-none focus:border-orange-500 shadow-sm" placeholder="HỌ VÀ TÊN CỦA BẠN...">
+            <button id="global-submit-btn" onclick="handleGlobalSubmit()" class="w-full md:w-auto px-16 shadow-lg uppercase">Nộp Toàn Bộ Bài Làm</button>
+        </div>
+        <div id="result-status" class="hidden">
+            <div class="flex items-center gap-6 bg-indigo-700 text-white px-10 py-4 rounded-2xl shadow-xl border-2 border-white/20">
+                <p class="font-bold text-lg tracking-tight uppercase">ĐÃ NỘP BÀI THÀNH CÔNG</p>
+                <div class="w-px h-8 bg-white/30"></div>
+                <p class="text-[10px] font-bold uppercase opacity-80 max-w-[150px]">Xem kết quả ở các Tab bài học</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        emailjs.init("eE_LKbw1zMcbYCKzX");
+        let isGlobalSubmitted = false;
+        let currentLessonIndex = 3; 
+        let speakTimeout = null;
+
+        const masterVocabList = [
+            { word: "Fence", ipa: "/fens/", type: "n", meaning: "Hàng rào" },
+            { word: "Property", ipa: "/ˈprɑːpərti/", type: "n", meaning: "Tài sản, bất động sản" },
+            { word: "Sturdy", ipa: "/ˈstɜːrdi/", type: "adj", meaning: "Cứng cáp, vững chắc" },
+            { word: "Put around", ipa: "/pʊt əˈraʊnd/", type: "phrs", meaning: "Đặt xung quanh" },
+            { word: "Keep sth from", ipa: "/kiːp frəm/", type: "phrs", meaning: "Giữ cái gì khỏi..." },
+            { word: "Do sth in advance", ipa: "/ɪn ədˈvæns/", type: "phrs", meaning: "Làm việc gì đó trước" },
+            { word: "Cost estimate", ipa: "/kɔːst ˈestɪmət/", type: "n", meaning: "Bảng ước tính chi phí" },
+            { word: "Give sb sth", ipa: "/ɡɪv/", type: "phrs", meaning: "Đưa cho ai cái gì" },
+            { word: "Give sth to sb", ipa: "/ɡɪv tu/", type: "phrs", meaning: "Đưa cái gì cho ai" },
+            { word: "% off", ipa: "/ɔːf/", type: "phrs", meaning: "Giảm ...%" },
+            { word: "Pay half (of) sth", ipa: "/peɪ hæf/", type: "phrs", meaning: "Trả một nửa (của) cái gì" },
+            { word: "Not until", ipa: "/nɑːt ənˈtɪl/", type: "phrs", meaning: "Mãi cho đến khi" },
+            { word: "In (a) size", ipa: "/ɪn saɪz/", type: "phrs", meaning: "Có kích cỡ..." },
+            { word: "Exhibit of", ipa: "/ɪɡˈzɪbɪt əv/", type: "n", meaning: "Cuộc triển lãm về" },
+            { word: "Drawing", ipa: "/ˈdrɔːɪŋ/", type: "n", meaning: "Bức vẽ, bản vẽ" },
+            { word: "Gift shop", ipa: "/ɡɪft ʃɑːp/", type: "n", meaning: "Cửa hàng lưu niệm" },
+            { word: "Sell out of", ipa: "/sel aʊt əv/", type: "phrs", meaning: "Bán hết sạch" },
+            { word: "Merchandise", ipa: "/ˈmɜːrtʃəndaɪz/", type: "n", meaning: "Hàng hóa" },
+            { word: "Ring sth up", ipa: "/rɪŋ ʌp/", type: "phrs", meaning: "Tính tiền (tại máy tính tiền)" },
+            { word: "Consider + V-ing", ipa: "/kənˈsɪdər/", type: "v", meaning: "Cân nhắc làm gì" },
+            { word: "% discount", ipa: "/ˈdɪskaʊnt/", type: "n", meaning: "Sự giảm giá ...%" },
+            { word: "Attendance", ipa: "/əˈtendəns/", type: "n", meaning: "Sự tham dự, số lượng người dự" },
+            { word: "Reopen", ipa: "/riːˈoʊpən/", type: "v", meaning: "Mở cửa trở lại" },
+            { word: "Come up with", ipa: "/kʌm ʌp wɪθ/", type: "phrs", meaning: "Nghĩ ra (ý tưởng, kế hoạch)" },
+            { word: "Special offer", ipa: "/ˈspeʃl ˈɔːfər/", type: "n", meaning: "Ưu đãi đặc biệt" },
+            { word: "Parking", ipa: "/ˈpɑːrkɪŋ/", type: "n", meaning: "Bãi đỗ xe, việc đỗ xe" },
+            { word: "Replace", ipa: "/rɪˈpleɪs/", type: "v", meaning: "Thay thế" },
+            { word: "Arcade ticket", ipa: "/ɑːrˈkeɪd ˈtɪkɪt/", type: "n", meaning: "Vé khu vui chơi" },
+            { word: "Maintenance staff", ipa: "/ˈmeɪntənəns stæf/", type: "n", meaning: "Nhân viên bảo trì" },
+            { word: "Overflow", ipa: "/ˌoʊvərˈfloʊ/", type: "v", meaning: "Tràn ra, quá tải" },
+            { word: "Plan to", ipa: "/plæn tu/", type: "v", meaning: "Lên kế hoạch làm gì" },
+            { word: "Look + adj", ipa: "/lʊk/", type: "v", meaning: "Trông có vẻ (như thế nào)" },
+            { word: "Unauthorized", ipa: "/ʌnˈɔːθəraɪzd/", type: "adj", meaning: "Trái phép, không được ủy quyền" },
+            { word: "Avoid + V-ing", ipa: "/əˈvɔɪd/", type: "v", meaning: "Tránh làm việc gì" },
+            { word: "Safety", ipa: "/ˈseɪfti/", type: "n", meaning: "Sự an toàn" },
+            { word: "Issue", ipa: "/ˈɪʃuː/", type: "n", meaning: "Vấn đề" },
+            { word: "Budget overflow", ipa: "/ˈbʌdʒɪt ˌoʊvərˈfloʊ/", type: "n", meaning: "Sự vượt quá ngân sách" },
+            { word: "Inspect", ipa: "/ɪnˈspekt/", type: "v", meaning: "Kiểm tra, thanh tra" },
+            { word: "Enjoy", ipa: "/ɪnˈdʒɔɪ/", type: "v", meaning: "Thưởng thức, tận hưởng" },
+            { word: "Stop by", ipa: "/stɑːp baɪ/", type: "phrs", meaning: "Ghé ngang qua" },
+            { word: "Modern", ipa: "/ˈmɑːdərn/", type: "adj", meaning: "Hiện đại" },
+            { word: "Offer", ipa: "/ˈɔːfər/", type: "v", meaning: "Cung cấp, đưa ra" },
+            { word: "Be quick though", ipa: "/bi kwɪk ðoʊ/", type: "phrs", meaning: "Dù vậy hãy nhanh lên" },
+            { word: "Ask sb to", ipa: "/æsk tu/", type: "phrs", meaning: "Yêu cầu ai làm gì" },
+            { word: "Expect", ipa: "/ɪkˈspekt/", type: "v", meaning: "Mong đợi, dự đoán" },
+            { word: "Long line", ipa: "/lɔːŋ laɪn/", type: "n", meaning: "Hàng dài (người/ vật xếp hàng)" },
+            { word: "Improve", ipa: "/ɪmˈpruːv/", type: "v", meaning: "Cải thiện, tiến bộ" },
+            { word: "Serious", ipa: "/ˈsɪriəs/", type: "adj", meaning: "Nghiêm trọng, nghiêm túc" },
+            { word: "Later", ipa: "/ˈleɪtər/", type: "adv", meaning: "Sau này, muộn hơn" },
+            { word: "Prevent", ipa: "/prɪˈvent/", type: "v", meaning: "Ngăn chặn, phòng ngừa" },
+            { word: "There could be", ipa: "/ðer kʊd bi/", type: "phrs", meaning: "Có thể có" },
+            { word: "Miss", ipa: "/mɪs/", type: "v", meaning: "Bỏ lỡ, nhớ" },
+            { word: "Feel confident about", ipa: "/fiːl ˈkɑːnfɪdənt əˈbaʊt/", type: "phrs", meaning: "Cảm thấy tự tin về..." },
+            { word: "Polished", ipa: "/ˈpɑːlɪʃt/", type: "adj", meaning: "Bóng bẩy, hoàn thiện, trau chuốt" },
+            { word: "Professional", ipa: "/prəˈfeʃənl/", type: "adj", meaning: "Chuyên nghiệp" },
+            { word: "Take a look", ipa: "/teɪk ə lʊk/", type: "phrs", meaning: "Xem qua, nhìn thử" },
+            { word: "Cover page", ipa: "/ˈkʌvər peɪdʒ/", type: "n", meaning: "Trang bìa" },
+            { word: "A summary of", ipa: "/ə ˈsʌməri əv/", type: "phrs", meaning: "Một bản tóm tắt của..." },
+            { word: "Renovation", ipa: "/ˌrenəˈveɪʃn/", type: "n", meaning: "Sự cải tạo, nâng cấp" },
+            { word: "Be under budget", ipa: "/bi ˈʌndər ˈbʌdʒɪt/", type: "phrs", meaning: "Dưới mức ngân sách (tiết kiệm hơn)" },
+            { word: "Propose", ipa: "/prəˈpoʊz/", type: "v", meaning: "Đề xuất" },
+            { word: "Expense", ipa: "/ɪkˈspens/", type: "n", meaning: "Chi phí" },
+            { word: "Cost breakdown of", ipa: "/kɔːst ˈbreɪkdaʊn əv/", type: "phrs", meaning: "Bảng chi tiết chi phí của..." },
+            { word: "Interior design firm", ipa: "/ɪnˈtɪriər dɪˈzaɪn fɜːrm/", type: "n", meaning: "Công ty thiết kế nội thất" },
+            { word: "Mention", ipa: "/ˈmenʃn/", type: "v", meaning: "Đề cập đến" },
+            { word: "Talk about", ipa: "/tɔːk əˈbaʊt/", type: "v", meaning: "Nói về" },
+            { word: "Delivery service", ipa: "/dɪˈlɪvəri ˈsɜːrvɪs/", type: "n", meaning: "Dịch vụ giao hàng" },
+            { word: "Be willing to", ipa: "/bi ˈwɪlɪŋ tu/", type: "phrs", meaning: "Sẵn lòng làm gì" },
+            { word: "Attract", ipa: "/əˈtrækt/", type: "v", meaning: "Thu hút" },
+            { word: "Lower", ipa: "/ˈloʊər/", type: "v", meaning: "Hạ thấp, giảm xuống" },
+            { word: "Take sth to sb", ipa: "/teɪk tu/", type: "phrs", meaning: "Mang cái gì cho ai" },
+            { word: "Switch to", ipa: "/swɪtʃ tu/", type: "v", meaning: "Chuyển sang" },
+            { word: "Progress", ipa: "/prəˈɡres/", type: "v", meaning: "Tiến bộ, tiến hành" },
+            { word: "Get off the phone", ipa: "/ɡet ɔːf ðə foʊn/", type: "phrs", meaning: "Cúp máy, kết thúc cuộc gọi" },
+            { word: "Shipment", ipa: "/ˈʃɪpmənt/", type: "n", meaning: "Lô hàng, sự giao hàng" },
+            { word: "Make sure (that)", ipa: "/meɪk ʃʊr/", type: "v", meaning: "Đảm bảo (rằng)" },
+            { word: "Move forward", ipa: "/muːv ˈfɔːrwərd/", type: "phrs", meaning: "Tiếp tục tiến lên, tiến hành" },
+            { word: "Reasonable", ipa: "/ˈriːznəbl/", type: "adj", meaning: "Hợp lý (chấp nhận được)" },
+            { word: "Supplier", ipa: "/səˈplaɪər/", type: "n", meaning: "Nhà cung cấp" },
+            { word: "Option", ipa: "/ˈɑːpʃn/", type: "n", meaning: "Sự lựa chọn" },
+            { word: "Mean", ipa: "/miːn/", type: "v", meaning: "Có nghĩa là, ý là" },
+            { word: "Show sb sth", ipa: "/ʃoʊ/", type: "phrs", meaning: "Cho ai thấy cái gì" },
+            { word: "Afterward", ipa: "/ˈæftərwərd/", type: "adv", meaning: "Về sau, sau đó" },
+            { word: "Include", ipa: "/ɪnˈkluːd/", type: "v", meaning: "Bao gồm" },
+            { word: "Strategy / Campaign", ipa: "/ˈstrætədʒi/ - /kæmˈpeɪn/", type: "n", meaning: "Chiến lược / Chiến dịch" }
+        ];
+
+        // Hàm thay đổi tốc độ bài nghe
+        function changeAudioSpeed(audioId, rate, btn) {
+            const audio = document.getElementById(audioId);
+            if (audio) {
+                audio.playbackRate = rate;
+            }
+            
+            // Xóa highlight của các nút khác trong cùng một nhóm
+            const container = btn.parentElement;
+            const allBtns = container.querySelectorAll('.speed-btn');
+            allBtns.forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                b.classList.add('bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-100');
+            });
+            
+            // Highlight nút vừa được nhấn
+            btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-100');
+            btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+        }
+
+        // Hàm đọc âm thanh cho game Phản xạ
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            // Xử lý đọc rõ sth là something và sb là somebody, đồng thời bỏ các đuôi ngữ pháp như + V-ing, + adj
+            let speakText = text.replace(/\bsth\b/g, "something")
+                                .replace(/\bsb\b/g, "somebody")
+                                .replace(/\s*\+\s*V-ing/gi, "")
+                                .replace(/\s*\+\s*adj/gi, "");
+
+            // Xử lý ngắt quãng 1 giây nếu từ vựng có chứa dấu " / " (ví dụ: Strategy / Campaign)
+            if (speakText.includes(" / ")) {
+                const parts = speakText.split(" / ");
+                const utterance1 = new SpeechSynthesisUtterance(parts[0]);
+                utterance1.lang = 'en-US';
+                utterance1.rate = 0.9;
+                
+                utterance1.onend = () => {
+                    speakTimeout = setTimeout(() => {
+                        const utterance2 = new SpeechSynthesisUtterance(parts[1]);
+                        utterance2.lang = 'en-US';
+                        utterance2.rate = 0.9;
+                        window.speechSynthesis.speak(utterance2);
+                    }, 1000);
+                };
+                window.speechSynthesis.speak(utterance1);
+            } else {
+                const utterance = new SpeechSynthesisUtterance(speakText);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Tự động chuyển đổi link để có thể nghe trực tiếp trên web
+        function getDirectAudioLink(url) {
+            if (!url) return "";
+            
+            // Xử lý link Dropbox tối ưu nhất để tự động phát trên Web
+            if (url.includes('dropbox.com')) {
+                let directUrl = url.replace('dl=0', 'raw=1').replace('dl=1', 'raw=1');
+                return directUrl.replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+            }
+
+            // Nếu dùng link Google Drive (Có khả năng bị chặn do CORS)
+            const driveRegex = /\/file\/d\/(.*?)\//;
+            const match = url.match(driveRegex);
+            if (match && match[1]) {
+                return `https://docs.google.com/uc?export=download&id=${match[1]}`;
+            }
+            
+            const driveIdRegex = /[?&]id=([^&]+)/;
+            const matchId = url.match(driveIdRegex);
+            if (matchId && matchId[1]) {
+                 return `https://docs.google.com/uc?export=download&id=${matchId[1]}`;
+            }
+            
+            return url;
+        }
+
+        // --- HÀM HỖ TRỢ CHẤM ĐIỂM ---
+        function isCorrectText(user, correct) {
+            if(!user || !correct) return false;
+            // Xóa dấu câu, khoảng trắng thừa và đưa về chữ thường để so sánh
+            const cUser = user.toLowerCase().replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+            const cCorrect = correct.toLowerCase().replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+            return cUser === cCorrect;
+        }
+
+        function generateDiffHTML(userAns, correctAns) {
+            if (!userAns) return '<span>(Bạn chưa nhập câu trả lời)</span>';
+            const userWords = userAns.trim().split(/\s+/);
+            const correctWords = correctAns.trim().split(/\s+/);
+            let result = [];
+            
+            for (let i = 0; i < userWords.length; i++) {
+                const cleanUser = userWords[i].toLowerCase().replace(/[.,!?;:]/g, '');
+                const cleanCorrect = correctWords[i] ? correctWords[i].toLowerCase().replace(/[.,!?;:]/g, '') : '';
+                
+                if (cleanUser === cleanCorrect) {
+                    result.push(userWords[i]);
+                } else {
+                    result.push(`<span class="text-red-600 font-extrabold underline decoration-2">${userWords[i]}</span>`);
+                }
+            }
+            return result.join(' ');
+        }
+        
+        // --- LOGIC PHẢN XẠ TỪ VỰNG ---
+        function buildReflexRounds() {
+            let shuffled = [...masterVocabList].sort(() => 0.5 - Math.random());
+            let rounds = [[], [], []];
+            for (let r = 0; r < 3; r++) {
+                // Lấy 25 từ ngẫu nhiên không lặp lại cho vòng hiện tại
+                let roundTargets = shuffled.slice(r * 25, (r + 1) * 25);
+                rounds[r] = roundTargets.map(item => {
+                    let wrongOptions = masterVocabList
+                        .filter(w => w.word !== item.word)
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3)
+                        .map(w => w.word);
+                    let options = [item.word, ...wrongOptions].sort(() => 0.5 - Math.random());
+                    let ansChar = String.fromCharCode(65 + options.indexOf(item.word));
+                    return {
+                        q: `${item.meaning} (${item.type}) tiếng Anh là ?`,
+                        options: options,
+                        ans: ansChar,
+                        exp: `Từ vựng đúng là: ${item.word}`
+                    };
+                });
+            }
+            return rounds;
+        }
+
+        let reflexTimerInterval = null;
+        let reflexTimeLeft = 5;
+
+        function startReflexGame() {
+            const lesson = lessons[4];
+            lesson.isStarted = true;
+            lesson.currentRound = 0;
+            lesson.currentIndex = 0;
+            lesson.isIntermission = false;
+            renderView();
+            startReflexQuestion();
+        }
+
+        function startNextRound() {
+            const lesson = lessons[4];
+            lesson.currentRound++;
+            lesson.currentIndex = 0;
+            lesson.isIntermission = false;
+            renderView();
+            startReflexQuestion();
+        }
+
+        function startReflexQuestion() {
+            const lesson = lessons[4];
+            if (lesson.currentIndex >= 25) {
+                // Kết thúc vòng
+                if (lesson.currentRound < 2) {
+                    lesson.isIntermission = true;
+                } else {
+                    lesson.isIntermission = false;
+                }
+                renderView();
+                return;
+            }
+            
+            reflexTimeLeft = 5;
+            clearInterval(reflexTimerInterval);
+            
+            const timerEl = document.getElementById('reflex-timer');
+            if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+            
+            reflexTimerInterval = setInterval(() => {
+                reflexTimeLeft--;
+                const timerEl = document.getElementById('reflex-timer');
+                if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+                
+                if (reflexTimeLeft <= 0) {
+                    clearInterval(reflexTimerInterval);
+                    handleReflexAnswer(null); // time's up
+                }
+            }, 1000);
+        }
+
+        function handleReflexAnswer(ans) {
+            clearInterval(reflexTimerInterval);
+            const lesson = lessons[4];
+            const flatIndex = lesson.currentRound * 25 + lesson.currentIndex;
+            lesson.studentAnswers[flatIndex] = ans;
+            lesson.currentIndex++;
+            renderView();
+            
+            if (lesson.currentIndex < 25) {
+                setTimeout(startReflexQuestion, 500); // Tạm nghỉ nhẹ 0.5s trước câu mới
+            } else {
+                startReflexQuestion(); // Gọi ngay để kích hoạt chuyển vòng
+            }
+        }
+
+        // Kích hoạt làm mờ danh sách từ vựng khi đang làm trắc nghiệm
+        function handleQuizInteraction() {
+            if (currentLessonIndex === 0 && !isGlobalSubmitted) {
+                saveCurrentState(); 
+                const overlay = document.getElementById('vocab-blur-overlay');
+                if (overlay) {
+                    overlay.classList.remove('opacity-0', 'pointer-events-none');
+                    overlay.classList.add('opacity-100', 'pointer-events-auto');
+                }
+            }
+        }
+
+        // Nút tắt làm mờ từ vựng
+        function unblurVocab() {
+            const overlay = document.getElementById('vocab-blur-overlay');
+            if (overlay) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        }
+        // ----------------------------
+
+        const lessons = [
+            {
+                type: "vocabulary",
+                title: "VOCABULARY LIST",
+                sub: "TỪ VỰNG",
+                vocabList: masterVocabList,
+                questions: [
+                    { q: "\"Tài sản, bất động sản\" là từ nào?", options: ["Property", "Expense", "Shipment", "Option"], ans: "A", exp: "Property (n): Tài sản, bất động sản." },
+                    { q: "\"Cứng cáp, vững chắc\" là từ nào?", options: ["Serious", "Sturdy", "Polished", "Reasonable"], ans: "B", exp: "Sturdy (adj): Cứng cáp, vững chắc." },
+                    { q: "\"Đặt xung quanh\" là cụm từ nào?", options: ["Stop by", "Switch to", "Put around", "Come up with"], ans: "C", exp: "Put around (phrs): Đặt xung quanh." },
+                    { q: "\"Giữ cái gì khỏi...\" là cụm từ nào?", options: ["Take sth to sb", "Give sb sth", "Show sb sth", "Keep sth from"], ans: "D", exp: "Keep sth from (phrs): Giữ cái gì khỏi việc gì đó." },
+                    { q: "\"Làm việc gì đó trước\" là cụm từ nào?", options: ["Do sth in advance", "Go over budget", "Be quick though", "Get off the phone"], ans: "A", exp: "Do sth in advance (phrs): Làm việc gì đó trước / Đặt trước." },
+                    { q: "\"Bảng ước tính chi phí\" là cụm từ nào?", options: ["Cover page", "Cost estimate", "Budget overflow", "Special offer"], ans: "B", exp: "Cost estimate (n): Bảng ước tính chi phí." },
+                    { q: "\"Cuộc triển lãm về\" là cụm từ nào?", options: ["A summary of", "Cost breakdown of", "Exhibit of", "Attendance"], ans: "C", exp: "Exhibit of (n): Cuộc triển lãm về chủ đề gì đó." },
+                    { q: "\"Bán hết sạch\" là cụm từ nào?", options: ["Stop by", "Switch to", "Plan to", "Sell out of"], ans: "D", exp: "Sell out of (phrs): Bán hết sạch mặt hàng nào đó." },
+                    { q: "\"Hàng hóa\" là từ nào?", options: ["Merchandise", "Shipment", "Supplier", "Safety"], ans: "A", exp: "Merchandise (n): Hàng hóa nói chung." },
+                    { q: "\"Tính tiền (tại máy tính tiền)\" là cụm từ nào?", options: ["Look + adj", "Ring sth up", "Avoid + V-ing", "Come up with"], ans: "B", exp: "Ring sth up (phrs): Tính tiền tại quầy thu ngân." },
+                    { q: "\"Cân nhắc làm gì\" dùng cấu trúc nào?", options: ["Expect + To V", "Prevent + V", "Consider + V-ing", "Avoid + To V"], ans: "C", exp: "Consider + V-ing: Cân nhắc làm hành động gì." },
+                    { q: "\"Sự tham dự, số lượng người dự\" là từ nào?", options: ["Renovation", "Progress", "Expense", "Attendance"], ans: "D", exp: "Attendance (n): Sự tham dự, lượng người tham gia." },
+                    { q: "\"Nghĩ ra (ý tưởng, kế hoạch)\" là cụm từ nào?", options: ["Come up with", "Stop by", "Switch to", "Take a look"], ans: "A", exp: "Come up with (phrs): Nghĩ ra ý tưởng, giải pháp." },
+                    { q: "\"Nhân viên bảo trì\" là cụm từ nào?", options: ["Interior design firm", "Maintenance staff", "Delivery service", "Supplier"], ans: "B", exp: "Maintenance staff (n): Nhân viên bảo trì / bộ phận kỹ thuật." },
+                    { q: "\"Tràn ra, quá tải\" là từ nào?", options: ["Attract", "Lower", "Overflow", "Inspect"], ans: "C", exp: "Overflow (v): Tràn ra, quá tải sức chứa." },
+                    { q: "\"Trái phép, không được ủy quyền\" là từ nào?", options: ["Polished", "Professional", "Reasonable", "Unauthorized"], ans: "D", exp: "Unauthorized (adj): Trái phép, không được cấp quyền." },
+                    { q: "\"Tránh làm việc gì\" dùng cấu trúc nào?", options: ["Avoid + V-ing", "Consider + To V", "Plan + V-ing", "Look + V"], ans: "A", exp: "Avoid + V-ing: Tránh làm việc gì." },
+                    { q: "\"Sự vượt quá ngân sách\" là cụm từ nào?", options: ["Cost estimate", "Budget overflow", "Expense", "Special offer"], ans: "B", exp: "Budget overflow (n): Sự vượt quá ngân sách đề ra." },
+                    { q: "\"Vượt quá ngân sách (hành động)\" là cụm từ nào?", options: ["Be under budget", "Do sth in advance", "Go over budget", "Ring sth up"], ans: "C", exp: "Go over budget (phrs): Hành động chi tiêu vượt mức ngân sách." },
+                    { q: "\"Kiểm tra, thanh tra\" là từ nào?", options: ["Mention", "Propose", "Include", "Inspect"], ans: "D", exp: "Inspect (v): Kiểm tra, thanh tra, xem xét kỹ lưỡng." },
+                    { q: "\"Ghé ngang qua\" là cụm từ nào?", options: ["Stop by", "Move forward", "Get off the phone", "Come up with"], ans: "A", exp: "Stop by (phrs): Ghé ngang qua (một địa điểm nào đó)." },
+                    { q: "\"Dù vậy hãy nhanh lên\" là cụm từ nào?", options: ["Not until", "Be quick though", "Afterward", "Later"], ans: "B", exp: "Be quick though (phrs): Dù vậy hãy nhanh lên nhé." },
+                    { q: "\"Mong đợi, dự đoán\" là từ nào?", options: ["Miss", "Mean", "Expect", "Offer"], ans: "C", exp: "Expect (v): Mong đợi, dự đoán." },
+                    { q: "\"Nghiêm trọng, nghiêm túc\" là từ nào?", options: ["Modern", "Polished", "Professional", "Serious"], ans: "D", exp: "Serious (adj): Nghiêm trọng, nghiêm túc." },
+                    { q: "\"Ngăn chặn, phòng ngừa\" là từ nào?", options: ["Prevent", "Attract", "Lower", "Progress"], ans: "A", exp: "Prevent (v): Ngăn chặn, phòng ngừa sự cố." },
+                    { q: "\"Cảm thấy tự tin về...\" là cụm từ nào?", options: ["Be willing to", "Feel confident about", "Make sure", "Talk about"], ans: "B", exp: "Feel confident about (phrs): Cảm thấy tự tin về khả năng/vấn đề gì." },
+                    { q: "\"Bóng bẩy, hoàn thiện, trau chuốt\" là từ nào?", options: ["Unauthorized", "Reasonable", "Polished", "Serious"], ans: "C", exp: "Polished (adj): Bóng bẩy, hoàn thiện, được trau chuốt kỹ lưỡng." },
+                    { q: "\"Chuyên nghiệp\" là từ nào?", options: ["Modern", "Sturdy", "Reasonable", "Professional"], ans: "D", exp: "Professional (adj): Chuyên nghiệp." },
+                    { q: "\"Xem qua, nhìn thử\" là cụm từ nào?", options: ["Take a look", "Stop by", "Come up with", "Switch to"], ans: "A", exp: "Take a look (phrs): Xem qua, nhìn thử cái gì." },
+                    { q: "\"Trang bìa\" là cụm từ nào?", options: ["Drawing", "Cover page", "Exhibit of", "A summary of"], ans: "B", exp: "Cover page (n): Trang bìa của báo cáo, tài liệu." },
+                    { q: "\"Một bản tóm tắt của...\" là cụm từ nào?", options: ["Cost breakdown of", "Exhibit of", "A summary of", "Arcade ticket"], ans: "C", exp: "A summary of (phrs): Một bản tóm tắt nội dung của..." },
+                    { q: "\"Sự cải tạo, nâng cấp\" là từ nào?", options: ["Shipment", "Option", "Strategy", "Renovation"], ans: "D", exp: "Renovation (n): Sự cải tạo, sửa chữa, nâng cấp cơ sở vật chất." },
+                    { q: "\"Dưới mức ngân sách (tiết kiệm hơn)\" là cụm từ nào?", options: ["Be under budget", "Go over budget", "Budget overflow", "Cost estimate"], ans: "A", exp: "Be under budget (phrs): Tiêu dưới mức ngân sách cho phép." },
+                    { q: "\"Đề xuất\" là từ nào?", options: ["Prevent", "Propose", "Inspect", "Attract"], ans: "B", exp: "Propose (v): Đề xuất (ý tưởng, kế hoạch)." },
+                    { q: "\"Chi phí\" là từ nào?", options: ["Attendance", "Merchandise", "Expense", "Supplier"], ans: "C", exp: "Expense (n): Chi phí kinh doanh, tiêu dùng." },
+                    { q: "\"Bảng chi tiết chi phí của...\" là cụm từ nào?", options: ["A summary of", "Exhibit of", "Cover page", "Cost breakdown of"], ans: "D", exp: "Cost breakdown of (phrs): Bảng liệt kê chi tiết các khoản chi phí." },
+                    { q: "\"Công ty thiết kế nội thất\" là cụm từ nào?", options: ["Interior design firm", "Delivery service", "Maintenance staff", "Supplier"], ans: "A", exp: "Interior design firm (n): Công ty thiết kế nội thất." },
+                    { q: "\"Đề cập đến\" là từ nào?", options: ["Expect", "Mention", "Include", "Mean"], ans: "B", exp: "Mention (v): Nhắc tới, đề cập tới." },
+                    { q: "\"Sẵn lòng làm gì\" là cụm từ nào?", options: ["Feel confident about", "Plan to", "Be willing to", "Ask sb to"], ans: "C", exp: "Be willing to (phrs): Sẵn sàng, vui vẻ nhận lời làm việc gì." },
+                    { q: "\"Thu hút\" là từ nào?", options: ["Lower", "Progress", "Inspect", "Attract"], ans: "D", exp: "Attract (v): Thu hút khách hàng, sự chú ý." },
+                    { q: "\"Hạ thấp, giảm xuống\" là từ nào?", options: ["Lower", "Replace", "Reopen", "Miss"], ans: "A", exp: "Lower (v): Hạ thấp, giảm bớt (giá cả, tiêu chuẩn)." },
+                    { q: "\"Chuyển sang\" là cụm từ nào?", options: ["Stop by", "Switch to", "Take a look", "Move forward"], ans: "B", exp: "Switch to (v): Thay đổi, chuyển sang một phương án khác." },
+                    { q: "\"Tiến bộ, tiến hành\" là từ nào?", options: ["Expect", "Propose", "Progress", "Include"], ans: "C", exp: "Progress (v): Tiến bộ, phát triển, tiến hành." },
+                    { q: "\"Cúp máy, kết thúc cuộc gọi\" là cụm từ nào?", options: ["Ring sth up", "Move forward", "Stop by", "Get off the phone"], ans: "D", exp: "Get off the phone (phrs): Cúp máy điện thoại." },
+                    { q: "\"Lô hàng, sự giao hàng\" là từ nào?", options: ["Shipment", "Merchandise", "Expense", "Property"], ans: "A", exp: "Shipment (n): Kiện hàng, lô hàng, việc vận chuyển." },
+                    { q: "\"Đảm bảo (rằng)\" là cụm từ nào?", options: ["Take a look", "Make sure (that)", "Be willing to", "Come up with"], ans: "B", exp: "Make sure (that) (v): Đảm bảo, chắc chắn về điều gì đó." },
+                    { q: "\"Tiếp tục tiến lên, tiến hành\" là cụm từ nào?", options: ["Get off the phone", "Put around", "Move forward", "Switch to"], ans: "C", exp: "Move forward (phrs): Tiếp tục tiến lên, triển khai dự án." },
+                    { q: "\"Hợp lý (chấp nhận được)\" là từ nào?", options: ["Unauthorized", "Polished", "Serious", "Reasonable"], ans: "D", exp: "Reasonable (adj): Hợp lý, có thể chấp nhận được (giá cả, lý do)." },
+                    { q: "\"Nhà cung cấp\" là từ nào?", options: ["Supplier", "Attendance", "Renovation", "Strategy"], ans: "A", exp: "Supplier (n): Đơn vị, cá nhân cung cấp hàng hóa/dịch vụ." },
+                    { q: "\"Sự lựa chọn\" là từ nào?", options: ["Issue", "Option", "Expense", "Safety"], ans: "B", exp: "Option (n): Sự lựa chọn." },
+                    { q: "\"Về sau, sau đó\" là từ nào?", options: ["Later", "Not until", "Afterward", "In advance"], ans: "C", exp: "Afterward (adv): Về sau, khoảng thời gian sau đó." },
+                    { q: "\"Chiến lược / Chiến dịch\" là từ nào?", options: ["Renovation", "Shipment", "Attendance", "Strategy / Campaign"], ans: "D", exp: "Strategy / Campaign (n): Chiến lược / Chiến dịch (kinh doanh, tiếp thị)." },
+                    { q: "\"Mãi cho đến khi\" là cụm từ nào?", options: ["Not until", "Afterward", "Later", "Be quick though"], ans: "A", exp: "Not until (phrs): Mãi cho đến khi (thời điểm nào đó mới xảy ra)." },
+                    { q: "\"Đưa cho ai cái gì\" dùng cấu trúc nào?", options: ["Give sth to sb", "Give sb sth", "Take sth to sb", "Show sb sth"], ans: "B", exp: "Give sb sth: Đưa cho ai đó cái gì (không có giới từ TO)." },
+                    { q: "\"Đưa cái gì cho ai\" dùng cấu trúc nào?", options: ["Take sth to sb", "Show sb sth", "Give sth to sb", "Give sb sth"], ans: "C", exp: "Give sth to sb: Đưa cái gì cho ai đó (phải có giới từ TO)." },
+                    { q: "\"Trông có vẻ (như thế nào)\" dùng cấu trúc nào?", options: ["Consider + V-ing", "Avoid + V-ing", "Plan to", "Look + adj"], ans: "D", exp: "Look + adj: Cấu trúc miêu tả vẻ bề ngoài, trông có vẻ..." },
+                    { q: "\"Nói về\" là cụm từ nào?", options: ["Talk about", "Mention", "Propose", "Expect"], ans: "A", exp: "Talk about (v): Thảo luận, nói về vấn đề gì." },
+                    { q: "\"Mang cái gì cho ai\" là cụm từ nào?", options: ["Show sb sth", "Take sth to sb", "Give sb sth", "Keep sth from"], ans: "B", exp: "Take sth to sb (phrs): Cầm, mang món đồ gì đưa cho ai." },
+                    { q: "\"Có nghĩa là, ý là\" là từ nào?", options: ["Miss", "Include", "Mean", "Offer"], ans: "C", exp: "Mean (v): Mang ý nghĩa là, có ý định là." },
+                    { q: "\"Cho ai thấy cái gì\" là cụm từ nào?", options: ["Take sth to sb", "Give sb sth", "Ask sb to", "Show sb sth"], ans: "D", exp: "Show sb sth (phrs): Cho ai đó xem, thấy cái gì." },
+                    { q: "\"Dịch vụ giao hàng\" là cụm từ nào?", options: ["Delivery service", "Interior design firm", "Maintenance staff", "Supplier"], ans: "A", exp: "Delivery service (n): Dịch vụ vận chuyển, giao hàng." },
+                    { q: "\"Vé khu vui chơi\" là cụm từ nào?", options: ["Cover page", "Arcade ticket", "Special offer", "Drawing"], ans: "B", exp: "Arcade ticket (n): Vé vào khu giải trí máy thùng." },
+                    { q: "\"Ưu đãi đặc biệt\" là cụm từ nào?", options: ["Cost estimate", "Budget overflow", "Special offer", "Expense"], ans: "C", exp: "Special offer (n): Khuyến mãi, ưu đãi đặc biệt." },
+                    { q: "\"Bao gồm\" là từ nào?", options: ["Prevent", "Mention", "Expect", "Include"], ans: "D", exp: "Include (v): Bao gồm, chứa đựng." },
+                    { q: "\"Có thể có\" là cụm từ nào?", options: ["There could be", "Be willing to", "Feel confident about", "Make sure"], ans: "A", exp: "There could be (phrs): Diễn tả khả năng có thể tồn tại/xảy ra." },
+                    { q: "\"Yêu cầu ai làm gì\" là cụm từ nào?", options: ["Plan to", "Ask sb to", "Switch to", "Stop by"], ans: "B", exp: "Ask sb to (phrs): Yêu cầu, nhờ vả ai đó làm việc gì." },
+                    { q: "\"Vấn đề\" là từ nào?", options: ["Option", "Strategy", "Issue", "Safety"], ans: "C", exp: "Issue (n): Vấn đề đang được bàn luận, phát hành." },
+                    { q: "\"Thay thế\" là từ nào?", options: ["Lower", "Attract", "Inspect", "Replace"], ans: "D", exp: "Replace (v): Thay thế vật/người cũ bằng vật/người mới." },
+                    { q: "\"Mở cửa trở lại\" là từ nào?", options: ["Reopen", "Progress", "Propose", "Prevent"], ans: "A", exp: "Reopen (v): Mở cửa hoạt động trở lại." },
+                    { q: "\"Lên kế hoạch làm gì\" là cụm từ nào?", options: ["Ask sb to", "Plan to", "Consider + V-ing", "Avoid + V-ing"], ans: "B", exp: "Plan to (v): Lên kế hoạch, dự định làm gì." }
+                ],
+                studentAnswers: new Array(70).fill(null)
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 2",
+                passageTitle: "Memo from City Museum Management",
+                passageContent: [
+                    "<strong>To:</strong> All Staff<br><strong>From:</strong> Operations Manager<br><strong>Subject:</strong> Renovation, Safety Measures, and Special Offer",
+                    "As part of our modernization strategy, the museum will undergo a major renovation starting next month. The goal is to improve visitor experience and attract more attendance. The interior design firm we hired has already provided a cost breakdown of the project, and we expect to stay under budget if no serious issues arise.",
+                    "To prevent safety problems during construction, a sturdy fence will be put around the work area. Visitors are asked to avoid entering unauthorized zones. Our maintenance staff will inspect the site daily to make sure everything is secure. There could be overflow in the parking lot during peak hours, so please plan to arrive early or consider using a delivery service for merchandise restocking.",
+                    "The exhibit of modern art drawings will reopen after the renovation. The gift shop plans to come up with a special offer: 20% off selected merchandise. However, popular items may sell out quickly, so be quick. Staff should ring up purchases efficiently to avoid long lines.",
+                    "In addition, customers can pay half of the total cost in advance for large purchases in a specific size, and the remaining amount can be paid upon delivery. This option is expected to lower complaints and improve customer satisfaction.",
+                    "Please take a look at the attached cover page for a summary of the proposal. If you have questions, feel free to stop by my office or ask me directly.",
+                    "We feel confident about moving forward with this plan and expect it to be a polished and professional upgrade for our facility."
+                ],
+                questions: [
+                    { q: "What is implied about the renovation project?", options: ["It may exceed the planned budget", "It has not yet been approved", "It is expected to remain within financial limits", "It will be delayed due to safety concerns"], ans: "C", exp: "Đoạn 1 có câu: 'we expect to stay under budget' (chúng tôi dự kiến sẽ nằm trong mức ngân sách / giới hạn tài chính)." },
+                    { q: "Why does the writer mention the “interior design firm”?", options: ["To criticize its previous work", "To justify the renovation cost", "To indicate external involvement in planning", "To announce a partnership with a supplier"], ans: "C", exp: "Công ty thiết kế nội thất (interior design firm) được nhắc đến như một bên thứ ba đã cung cấp bản chi tiết chi phí (external involvement)." },
+                    { q: "What can be inferred about the purpose of the fence?", options: ["It is mainly decorative", "It helps guide visitors to exhibits", "It limits access to hazardous areas", "It is used for advertising merchandise"], ans: "C", exp: "Hàng rào (sturdy fence) được dựng lên để 'prevent safety problems' và yêu cầu du khách 'avoid entering unauthorized zones' (tránh vào khu vực nguy hiểm/chưa được phép)." },
+                    { q: "In the passage, the word “overflow” in paragraph 2 is closest in meaning to:", options: ["expansion", "shortage", "excess", "renovation"], ans: "C", exp: "'Overflow' (tràn ra, quá tải) đồng nghĩa với 'excess' (sự dư thừa, vượt mức)." },
+                    { q: "Why are staff encouraged to “plan to arrive early”?", options: ["To prepare merchandise in advance", "To avoid potential congestion issues", "To inspect the construction site", "To meet with the maintenance staff"], ans: "B", exp: "Nhân viên được khuyên đến sớm vì 'There could be overflow in the parking lot during peak hours' (Bãi đỗ xe có thể quá tải gây kẹt cứng/congestion)." },
+                    { q: "What is suggested about the gift shop’s special offer?", options: ["It applies to all items without exception", "It may increase customer traffic significantly", "It is only available after all renovations are completed", "It replaces the need for delivery services"], ans: "B", exp: "Sự kiện ưu đãi sẽ khiến 'popular items may sell out quickly' và cần nhân viên tính tiền nhanh để 'avoid long lines', ngụ ý lượng khách sẽ tăng mạnh (increase traffic significantly)." },
+                    { q: "The phrase “be quick” in paragraph 3 most nearly means:", options: ["Act promptly", "Move carefully", "Speak politely", "Work independently"], ans: "A", exp: "'Be quick' (nhanh lên) đồng nghĩa với 'Act promptly' (Hành động nhanh chóng/kịp thời)." },
+                    { q: "What can be inferred about customers who choose the advance payment option?", options: ["They will receive a full discount", "They may be ordering customized or large items", "They are required to visit the museum twice", "They will avoid paying the remaining balance"], ans: "B", exp: "Thanh toán trước một nửa áp dụng cho 'large purchases in a specific size' (những đơn hàng lớn hoặc có kích cỡ cụ thể)." },
+                    { q: "Why does the writer mention “long lines”?", options: ["To explain a decline in attendance", "To highlight a current problem that needs improvement", "To promote the efficiency of the maintenance staff", "To discourage customers from visiting"], ans: "B", exp: "Tác giả nhắc nhân viên tính tiền nhanh chóng để 'avoid long lines' (tránh hàng dài), nhấn mạnh một vấn đề tắc nghẽn (long lines) cần được khắc phục/ngăn ngừa." },
+                    { q: "What is the purpose of the “attached cover page”?", options: ["To advertise new merchandise", "To summarize key details of the renovation plan", "To provide a map of the museum", "To list all staff responsibilities"], ans: "B", exp: "Đoạn cuối viết: 'Please take a look at the attached cover page for a summary of the proposal' (Xem trang bìa đính kèm để biết tóm tắt kế hoạch)." },
+                    { q: "Which of the following is NOT mentioned as part of the plan?", options: ["Daily inspection by maintenance staff", "A discount on selected merchandise", "Replacement of the parking lot", "Use of a fence for safety"], ans: "C", exp: "Bài có nhắc bãi đỗ xe (parking lot) bị quá tải, nhưng KHÔNG hề nhắc đến việc thay thế (Replacement) bãi đỗ xe." },
+                    { q: "What does the writer suggest about the outcome of the plan?", options: ["It will require additional suppliers", "It may cause serious operational issues", "It is expected to enhance the museum’s image", "It will reduce the number of visitors"], ans: "C", exp: "Tác giả mong đợi dự án này sẽ là 'a polished and professional upgrade for our facility' (một sự nâng cấp chuyên nghiệp và hoàn thiện), giúp nâng cao hình ảnh (enhance image) của bảo tàng." }
+                ],
+                studentAnswers: new Array(12).fill(null),
+                newVocab: [
+                    { word: "Modernization", ipa: "/ˌmɑːdərnəˈzeɪʃn/", type: "n", meaning: "Sự hiện đại hóa" },
+                    { word: "Attendance", ipa: "/əˈtendəns/", type: "n", meaning: "Sự tham dự, lượng khách tham quan" },
+                    { word: "Cost breakdown", ipa: "/kɔːst ˈbreɪkdaʊn/", type: "n", meaning: "Bảng chi tiết chi phí" },
+                    { word: "Unauthorized", ipa: "/ʌnˈɔːθəraɪzd/", type: "adj", meaning: "Trái phép, không được ủy quyền" },
+                    { word: "Overflow", ipa: "/ˌoʊvərˈfloʊ/", type: "n", meaning: "Sự tràn ra, sự quá tải" },
+                    { word: "Merchandise", ipa: "/ˈmɜːrtʃəndaɪz/", type: "n", meaning: "Hàng hóa" },
+                    { word: "Advance", ipa: "/ədˈvæns/", type: "n", meaning: "Trước (in advance: làm trước, trả trước)" },
+                    { word: "Satisfaction", ipa: "/ˌsætɪsˈfækʃn/", type: "n", meaning: "Sự hài lòng" },
+                    { word: "Polished", ipa: "/ˈpɑːlɪʃt/", type: "adj", meaning: "Hoàn thiện, trau chuốt, bóng bẩy" },
+                    { word: "Facility", ipa: "/fəˈsɪləti/", type: "n", meaning: "Cơ sở vật chất, tòa nhà" }
+                ]
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 3",
+                passageTitle: "STAFF INSTRUCTIONS FOR WEEKEND VISITORS",
+                passageContent: [
+                    "To ensure a smooth and safe experience for all guests this weekend, please follow the instructions below:",
+                    "<strong>Entrance Area</strong><br>• Make sure the fence near the east entrance remains closed.<br>• Do not allow visitors into unauthorized areas.<br>• If children try to go near the renovation zone, politely keep them from entering.",
+                    "<strong>Ticket Counter</strong><br>• Ring up all purchases carefully.<br>• Ask visitors whether they would like to receive information about our special offer.<br>• Mention that some items in the gift shop are available at 10% off.",
+                    "<strong>Exhibit Hall</strong><br>• Encourage visitors to stop by the new exhibit of historical building drawings.<br>• Remind them that photography is allowed only in designated areas.<br>• If visitors ask when the third-floor gallery will reopen, tell them it is expected to reopen next month.",
+                    "<strong>Customer Support</strong><br>• If there is a long line at the main desk, direct guests to the side help counter.<br>• If a serious issue comes up, contact the floor manager immediately.<br>• Always remain professional and helpful.",
+                    "Thank you for helping improve the visitor experience."
+                ],
+                questions: [
+                    { q: "What is the purpose of the notice?", options: ["To advertise a weekend event", "To provide instructions to staff", "To announce a renovation plan", "To introduce a new exhibit"], ans: "B", exp: "Câu đầu tiên ghi rõ: 'To ensure a smooth and safe experience... please follow the instructions below' (Để đảm bảo trải nghiệm suôn sẻ và an toàn... vui lòng làm theo hướng dẫn bên dưới)." },
+                    { q: "What should staff do at the entrance area?", options: ["Open the fence for visitors", "Allow children to enter restricted areas", "Keep the fence closed", "Move the entrance location"], ans: "C", exp: "Phần Entrance Area có ghi: 'Make sure the fence near the east entrance remains closed' (Đảm bảo hàng rào gần lối vào phía đông luôn đóng)." },
+                    { q: "What are staff instructed to do if children approach the renovation zone?", options: ["Ignore them", "Report them immediately", "Politely prevent them from entering", "Close the exhibit hall"], ans: "C", exp: "Phần Entrance Area ghi: 'If children try to go near the renovation zone, politely keep them from entering' (Nếu trẻ em cố đến gần khu vực cải tạo, hãy lịch sự ngăn chúng lại)." },
+                    { q: "What should staff do when handling purchases?", options: ["Offer free merchandise", "Ring up purchases carefully", "Avoid talking to customers", "Close the ticket counter early"], ans: "B", exp: "Phần Ticket Counter ghi: 'Ring up all purchases carefully' (Tính tiền tất cả các món hàng cẩn thận)." },
+                    { q: "What discount is mentioned in the notice?", options: ["5% off", "10% off", "20% off", "50% off"], ans: "B", exp: "Phần Ticket Counter nhắc đến: 'Mention that some items in the gift shop are available at 10% off' (Nhắc khách hàng rằng một số mặt hàng trong cửa hàng lưu niệm được giảm giá 10%)." },
+                    { q: "What are visitors encouraged to do in the exhibit hall?", options: ["Take photos anywhere", "Visit the new exhibit of drawings", "Avoid the third floor", "Buy tickets for another day"], ans: "B", exp: "Phần Exhibit Hall ghi: 'Encourage visitors to stop by the new exhibit of historical building drawings' (Khuyến khích du khách ghé qua khu triển lãm các bản vẽ tòa nhà lịch sử)." },
+                    { q: "What can be inferred about the third-floor gallery?", options: ["It is currently closed", "It is the most popular exhibit", "It is only for staff", "It has been permanently removed"], ans: "A", exp: "Bài viết ghi: 'If visitors ask when the third-floor gallery will reopen, tell them it is expected to reopen next month', ngụ ý rằng nó hiện đang đóng (currently closed) nên tháng sau mới mở lại (reopen)." },
+                    { q: "Why are visitors directed to the side help counter?", options: ["To reduce waiting time at the main desk", "To promote a new service", "To avoid safety issues", "To increase ticket sales"], ans: "A", exp: "Phần Customer Support ghi: 'If there is a long line at the main desk, direct guests to the side help counter', tức là để giải quyết hàng dài chờ đợi ở quầy chính (reduce waiting time)." },
+                    { q: "The word “designated” in paragraph 3 is closest in meaning to:", options: ["restricted", "assigned", "crowded", "modern"], ans: "B", exp: "'Designated' (được chỉ định, được phân công) đồng nghĩa với 'assigned' (được chỉ định)." },
+                    { q: "What is implied about how staff should handle serious issues?", options: ["Solve them independently", "Ignore them if busy", "Report them to a manager quickly", "Write a report at the end of the day"], ans: "C", exp: "Bài viết ghi: 'If a serious issue comes up, contact the floor manager immediately', nghĩa là phải báo ngay cho người quản lý tầng (Report them to a manager quickly)." }
+                ],
+                studentAnswers: new Array(10).fill(null),
+                newVocab: [
+                    { word: "Unauthorized", ipa: "/ʌnˈɔːθəraɪzd/", type: "adj", meaning: "Trái phép, không được ủy quyền" },
+                    { word: "Renovation", ipa: "/ˌrenəˈveɪʃn/", type: "n", meaning: "Sự cải tạo, nâng cấp" },
+                    { word: "Ring up", ipa: "/rɪŋ ʌp/", type: "phrs", meaning: "Tính tiền (tại máy tính tiền)" },
+                    { word: "Stop by", ipa: "/stɑːp baɪ/", type: "phrs", meaning: "Ghé ngang qua" },
+                    { word: "Designated", ipa: "/ˈdezɪɡneɪtɪd/", type: "adj", meaning: "Được chỉ định, dành riêng" },
+                    { word: "Reopen", ipa: "/riːˈoʊpən/", type: "v", meaning: "Mở cửa trở lại" },
+                    { word: "Serious", ipa: "/ˈsɪriəs/", type: "adj", meaning: "Nghiêm trọng" },
+                    { word: "Professional", ipa: "/prəˈfeʃənl/", type: "adj", meaning: "Chuyên nghiệp" },
+                    { word: "Issue", ipa: "/ˈɪʃuː/", type: "n", meaning: "Vấn đề, sự cố" }
+                ]
+            },
+            {
+                type: "dictation",
+                title: "BÀI LUYỆN NGHE",
+                sub: "DICTATION PRACTICE",
+                parts: [
+                    {
+                        title: "Bài nghe số 1",
+                        // GHI CHÚ: Hãy dán link Dropbox của Bài nghe 1 vào giữa 2 dấu ngoặc kép ở dưới
+                        audioSrc: "https://www.dropbox.com/scl/fi/cv0rgo2vrqia6317id4fs/B-i-nghe-1.wav?rlkey=jk7t5hxfiw7esfe1xe9o4t3fr&st=gv9x5uoq&dl=0",
+                        content: [
+                            { speaker: "A", text: "Have you seen {blank} they {blank}?", blanks: ["the new fence", "plan to put around the property"] },
+                            { speaker: "B", text: "Yes, {blank}, and it {blank} unauthorized areas.", blanks: ["it looks quite sturdy", "should keep people from entering"] },
+                            { speaker: "A", text: "Did they {blank} before {blank}?", blanks: ["do a cost estimate", "starting the project"] },
+                            { speaker: "B", text: "Of course, they always {blank}.", blanks: ["do everything in advance to avoid problems"] },
+                            { speaker: "A", text: "That’s good. We don’t want any {blank} or {blank}.", blanks: ["safety issues", "budget overflow"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 2",
+                        // GHI CHÚ: Hãy dán link Dropbox của Bài nghe 2 vào giữa 2 dấu ngoặc kép ở dưới
+                        audioSrc: "https://www.dropbox.com/scl/fi/xzjrh362it37zny3xmd9q/B-i-nghe-2.mp4?rlkey=1fdiv65inhdo7rxdwh3lm00ni&st=qwbvd1en&dl=0",
+                        content: [
+                            { speaker: "A", text: "I really enjoyed {blank}.", blanks: ["the exhibit of modern drawings"] },
+                            { speaker: "B", text: "Me too! Let’s {blank} before we leave.", blanks: ["stop by the gift shop"] },
+                            { speaker: "A", text: "Look, {blank} on selected {blank}.", blanks: ["they’re offering 20% off", "merchandise"] },
+                            { speaker: "B", text: "That’s a great {blank}. I might buy something {blank}.", blanks: ["special offer", "in a larger size"] },
+                            { speaker: "A", text: "{blank}, they might {blank}", blanks: ["Be quick though", "sell out of popular items soon"] },
+                            { speaker: "B", text: "Okay, I’ll take this and {blank}.", blanks: ["ask them to ring it up"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 3",
+                        // GHI CHÚ: Hãy dán link Dropbox của Bài nghe 3 vào giữa 2 dấu ngoặc kép ở dưới
+                        audioSrc: "https://www.dropbox.com/scl/fi/ycshputuwr1ogy9hr7o5l/B-i-nghe-3.mp4?rlkey=d1dohaeern3igvt3g5gmmztux&st=x56c84yd&dl=0",
+                        content: [
+                            { speaker: "A", text: "The park will {blank}, right?", blanks: ["reopen next week"] },
+                            { speaker: "B", text: "Yes, but they {blank}, so parking {blank}", blanks: ["expect high attendance", "might overflow"] },
+                            { speaker: "A", text: "Should we {blank} now or later?", blanks: ["buy the arcade tickets"] },
+                            { speaker: "B", text: "I think we should {blank}", blanks: ["consider buying them now to get a 10% discount"] },
+                            { speaker: "A", text: "Good idea. Maybe we can also {blank}", blanks: ["come up with a plan to avoid long lines"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 4",
+                        audioSrc: "https://www.dropbox.com/scl/fi/7m0cd3miblo59dm5ycfa6/B-i-nghe-4.mp4?rlkey=b7znwi0vc2pj9lqyoq55oc62x&st=towmfa87&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 4 vào đây
+                        content: [
+                            { speaker: "A", text: "They {blank} to put around {blank}.", blanks: ["plan to build a sturdy fence", "the property"] },
+                            { speaker: "B", text: "Yes, it will {blank} and improve safety.", blanks: ["keep unauthorized people from entering"] },
+                            { speaker: "A", text: "Did they {blank}?", blanks: ["do a cost estimate in advance"] },
+                            { speaker: "B", text: "Yes, they want to {blank} and prevent budget overflow.", blanks: ["avoid going over budget"] },
+                            { speaker: "A", text: "Good idea. {blank} should also {blank} it regularly.", blanks: ["The maintenance staff", "inspect"] },
+                            { speaker: "B", text: "Definitely, they don’t want any {blank}.", blanks: ["serious issues later"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 5",
+                        audioSrc: "https://www.dropbox.com/scl/fi/wppijakyluf3vfrsc92d5/B-i-nghe-5.mp4?rlkey=f47bnwouw0djttw1qmfmrjxmg&st=dpvsmny0&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 5 vào đây
+                        content: [
+                            { speaker: "A", text: "I really {blank}", blanks: ["enjoyed the exhibit of modern drawings"] },
+                            { speaker: "B", text: "Me too. {blank} before we leave.", blanks: ["Let’s stop by the gift shop"] },
+                            { speaker: "A", text: "They’re {blank} some merchandise {blank}.", blanks: ["offering 30% off", "as a special offer"] },
+                            { speaker: "B", text: "That’s great! I’ll {blank}.", blanks: ["take this shirt in a larger size"] },
+                            { speaker: "A", text: "You should be quick though, {blank}.", blanks: ["they might sell out of popular items"] },
+                            { speaker: "B", text: "Okay, I’ll {blank}.", blanks: ["ask the cashier to ring it up"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 6",
+                        audioSrc: "https://www.dropbox.com/scl/fi/aw0eyi7zclal27e7f865u/B-i-nghe-6.mp4?rlkey=g1gx80wk3kb2it0kng40b46ri&st=u6xipft7&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 6 vào đây
+                        content: [
+                            { speaker: "A", text: "The park {blank}, and they {blank}.", blanks: ["will reopen next week", "expect high attendance"] },
+                            { speaker: "B", text: "Really? Then the {blank}, and there could be {blank}.", blanks: ["parking area might overflow", "a long line"] },
+                            { speaker: "A", text: "Yeah, so I’m {blank} now to get a {blank}.", blanks: ["considering buying the arcade tickets", "20% discount"] },
+                            { speaker: "B", text: "Good idea. I’ll book the tickets now {blank}.", blanks: ["so we don’t miss the special offer"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 7",
+                        audioSrc: "https://www.dropbox.com/scl/fi/6h1myz2sv0owksgv04epo/B-i-nghe-7.mp4?rlkey=nnvm1bsap1tes7nljyrfh49lf&st=kdk8u7za&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 7 vào đây
+                        content: [
+                            { speaker: "A", text: "Hi, could you {blank} of my proposal? I want it to look {blank}", blanks: ["take a look at the cover page", "more polished and professional"] },
+                            { speaker: "B", text: "Sure. I think you should {blank} right at the beginning.", blanks: ["mention a summary of the project"] },
+                            { speaker: "A", text: "Good idea. Actually, I’m going to {blank}", blanks: ["propose a renovation for the office"] },
+                            { speaker: "B", text: "That sounds great. Did you {blank}?", blanks: ["include a cost breakdown of all the expenses"] },
+                            { speaker: "A", text: "Yes, and I made sure {blank}.", blanks: ["the project is under budget"] },
+                            { speaker: "B", text: "Perfect. I’m {blank} before you submit it.", blanks: ["willing to review everything again"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 8",
+                        audioSrc: "https://www.dropbox.com/scl/fi/f7p92utxqdskcmy86dkn0/B-i-nghe-8.mp4?rlkey=24ah4c1nmsf13no4pz5mnua2i&st=4wk4rtkr&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 8 vào đây
+                        content: [
+                            { speaker: "A", text: "I {blank} with our manager this morning.", blanks: ["talked about switching to a new delivery service"] },
+                            { speaker: "B", text: "Really? Does the new company {blank}?", blanks: ["offer low costs for shipment"] },
+                            { speaker: "A", text: "Yes, {blank}, and they are {blank}.", blanks: ["their fees are much lower", "very reliable"] },
+                            { speaker: "B", text: "That’s good. Our {blank}", blanks: ["current service has too many delays"] },
+                            { speaker: "A", text: "Exactly. That’s why {blank} this new company.", blanks: ["I propose we switch to"] },
+                            { speaker: "B", text: "I {blank} . Let’s move forward.", blanks: ["feel confident about this decision"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 9",
+                        audioSrc: "https://www.dropbox.com/scl/fi/cjgjwsx5rcr6yg815gemn/B-i-nghe-9.mp4?rlkey=zq0ifk4wt39u75xn9bbzonjec&st=5jq19w6t&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 9 vào đây
+                        content: [
+                            { speaker: "A", text: "I just {blank} about our new office.", blanks: ["got off the phone with an interior design firm"] },
+                            { speaker: "B", text: "Great! Did they mention {blank}?", blanks: ["how the project will progress"] },
+                            { speaker: "A", text: "Yes, they said {blank}.", blanks: ["the renovation will take about two months"] },
+                            { speaker: "B", text: "That’s reasonable. Will they {blank} for review?", blanks: ["take the samples to us"] },
+                            { speaker: "A", text: "Yes, {blank} to us next week.", blanks: ["they are willing to bring everything"] },
+                            { speaker: "B", text: "Perfect. I’m excited to see the design." }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 10",
+                        audioSrc: "https://www.dropbox.com/scl/fi/4tyidpe2orewbn05zlk66/B-i-nghe-10.mp4?rlkey=ynnoibvgq55rqvm7o2mo9o8dv&st=5ur9zfzj&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 10 vào đây
+                        content: [
+                            { speaker: "A", text: "Could you {blank} before the meeting?", blanks: ["take a look at this report"] },
+                            { speaker: "B", text: "Sure. Does it include {blank}?", blanks: ["a summary of our marketing strategy"] },
+                            { speaker: "A", text: "Yes, and I also mention {blank}.", blanks: ["how we can attract new customers"] },
+                            { speaker: "B", text: "Great. Did you include {blank}?", blanks: ["a cost breakdown of the campaign expenses"] },
+                            { speaker: "A", text: "Of course. I made sure {blank}.", blanks: ["everything will be under budget"] },
+                            { speaker: "B", text: "Perfect." }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 11",
+                        audioSrc: "https://www.dropbox.com/scl/fi/5ou1kk2nln2ca2zwtx79k/B-i-nghe-11.mp4?rlkey=j3uvnhwnmoz9q3urpdcnonxmi&st=h2qtz3kw&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 11 vào đây
+                        content: [
+                            { speaker: "A", text: "We’re planning a {blank} next month.", blanks: ["small renovation for the meeting rooms"] },
+                            { speaker: "B", text: "That sounds good. Did you {blank} yet?", blanks: ["contact an interior design firm"] },
+                            { speaker: "A", text: "Yes, and {blank} tomorrow.", blanks: ["they’re willing to show us some ideas"] },
+                            { speaker: "B", text: "Excellent. Will they {blank}?", blanks: ["take the materials to us for review"] },
+                            { speaker: "A", text: "Yes, and they also mention that {blank}.", blanks: ["the project will progress quickly"] },
+                            { speaker: "B", text: "That’s great. I hope everything {blank}.", blanks: ["looks more polished and professional afterward"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 12",
+                        audioSrc: "https://www.dropbox.com/scl/fi/sax52eex02ag4syh3st5q/B-i-nghe-12.mp4?rlkey=9j1ezj3ld8prxr6pe3plhfnq2&st=6qwbmjhh&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 12 vào đây
+                        content: [
+                            { speaker: "A", text: "I just {blank} about our latest {blank}.", blanks: ["got off the phone with the supplier", "shipment"] },
+                            { speaker: "B", text: "Oh, did they say {blank}?", blanks: ["when the delivery service will arrive"] },
+                            { speaker: "A", text: "Next week. But they suggested {blank}.", blanks: ["we switch to a faster option next time"] },
+                            { speaker: "B", text: "Does that mean {blank}?", blanks: ["the expense will be higher"] },
+                            { speaker: "A", text: "Not really. They said {blank}.", blanks: ["they can lower the cost if we order a lot of items"] },
+                            { speaker: "B", text: "That sounds reasonable. We {blank}.", blanks: ["should talk about this with the manager"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 13",
+                        audioSrc: "https://www.dropbox.com/scl/fi/esazgh8g8wi852a7w5cdo/B-i-nghe-13.mp4?rlkey=f3btv6oignsdzjyo4eca0mw2s&st=4yy0b3cm&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 13 vào đây
+                        content: [
+                            { speaker: "A", text: "The park will {blank}, and they {blank}.", blanks: ["reopen next week after the renovation", "expect high attendance"] },
+                            { speaker: "B", text: "Really? Then the {blank}, and there {blank}.", blanks: ["parking area might overflow", "could be a long line"] },
+                            { speaker: "A", text: "Yes, so I plan to buy {blank}", blanks: ["the arcade tickets in advance to get a 20% discount"] },
+                            { speaker: "B", text: "That’s a good idea. They also {blank} - you can {blank} now.", blanks: ["have a special offer", "pay half of the price"] },
+                            { speaker: "A", text: "Great! I {blank}.", blanks: ["don’t want to miss it"] },
+                            { speaker: "B", text: "Me neither. Let’s {blank} right now.", blanks: ["stop by the ticket booth"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 14",
+                        audioSrc: "https://www.dropbox.com/scl/fi/jx0blz0m2e6m9ujpw0a9n/B-i-nghe-14.mp4?rlkey=gsqar7cx77v36k088g3ijwqp6&st=6oxj0tuw&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 14 vào đây
+                        content: [
+                            { speaker: "A", text: "The {blank} already.", blanks: ["gift shop has sold out of some popular merchandise"] },
+                            { speaker: "B", text: "That’s not good. We {blank} quickly.", blanks: ["should reorder those items"] },
+                            { speaker: "A", text: "I agree. I’ll {blank} this week.", blanks: ["ask the supplier to deliver a new shipment"] },
+                            { speaker: "B", text: "Make sure {blank}.", blanks: ["the price is reasonable and within our budget"] },
+                            { speaker: "A", text: "Sure. I’ll also {blank} to attract more customers.", blanks: ["come up with a new marketing strategy"] },
+                            { speaker: "B", text: "Sounds great. Let’s {blank} after we review the {blank}.", blanks: ["move forward with the plan", "cost breakdown"] }
+                        ]
+                    },
+                    {
+                        title: "Bài nghe số 15",
+                        audioSrc: "https://www.dropbox.com/scl/fi/yf8kjf2ue5b7uzqbexv7q/B-i-nghe-15.mp4?rlkey=xrrxb85dvmxyegc6xdyifiqki&st=1lprwax4&dl=0", // GHI CHÚ: Dán link Dropbox của Bài nghe 15 vào đây
+                        content: [
+                            { speaker: "A", text: "We need to {blank} around the property {blank}", blanks: ["put a sturdy fence", "before the renovation starts"] },
+                            { speaker: "B", text: "That’s a good idea. It will {blank}.", blanks: ["keep people from entering the area"] },
+                            { speaker: "A", text: "I already {blank} in advance.", blanks: ["asked the maintenance staff to inspect the site"] },
+                            { speaker: "B", text: "Great. Did they {blank} yet?", blanks: ["give you a cost estimate"] },
+                            { speaker: "A", text: "Yes, and they said {blank}", blanks: ["the project may be under budget"] },
+                            { speaker: "B", text: "Excellent." }
+                        ]
+                    }
+                ],
+                studentAnswers: new Array(200).fill("")
+            },
+            {
+                type: "reflex",
+                title: "LUYỆN PHẢN XẠ TỪ VỰNG",
+                sub: "LISTENING REFLEX PRACTICE",
+                rounds: buildReflexRounds(),
+                studentAnswers: new Array(75).fill(null),
+                isStarted: false,
+                currentRound: 0,
+                currentIndex: 0,
+                isIntermission: false
+            }
+        ];
+
+        function switchLesson(index) {
+            saveCurrentState();
+
+            // Huỷ phát âm thanh nếu chuyển tab
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            if (currentLessonIndex === 4 && index !== 4) {
+                clearInterval(reflexTimerInterval);
+            }
+
+            // Dừng mọi audio element đang phát nếu chuyển khỏi tab nghe
+            if (currentLessonIndex === 3 && index !== 3) {
+                document.querySelectorAll('audio').forEach(audio => {
+                    audio.pause();
+                });
+            }
+
+            currentLessonIndex = index;
+            renderView();
+
+            if (currentLessonIndex === 4 && lessons[4] && lessons[4].isStarted && lessons[4].currentIndex < 25 && !lessons[4].isIntermission && !isGlobalSubmitted) {
+                startReflexQuestion(); 
+            }
+        }
+
+        function saveCurrentState() {
+            if (isGlobalSubmitted) return;
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+            
+            if (lesson.type === "mcq" || lesson.type === "grammar_rules" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                if(lesson.questions) {
+                    lesson.questions.forEach((q, i) => {
+                        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                        lesson.studentAnswers[i] = checked ? checked.value : null;
+                    });
+                }
+            } else if (lesson.type === "dictation") {
+                let blankIdx = 0;
+                lesson.parts.forEach(part => {
+                    part.content.forEach(line => {
+                        if (line.blanks) {
+                            line.blanks.forEach(() => {
+                                const el = document.getElementById(`d-input-${blankIdx}`);
+                                if (el) lesson.studentAnswers[blankIdx] = el.value.trim();
+                                blankIdx++;
+                            });
+                        }
+                    });
+                });
+            }
+        }
+
+        function renderView() {
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+
+            const container = document.getElementById('main-container');
+            container.classList.remove('grammar-grid'); // Removed old grammar CSS grid
+
+            document.querySelectorAll('.nav-pill').forEach((btn, i) => {
+                if(i === currentLessonIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            document.getElementById('main-title').innerText = lesson.title;
+            document.getElementById('sub-title').innerText = lesson.sub;
+
+            const passageBox = document.getElementById('passage-content');
+            
+            // Bật tắt class 'article-content' để sử dụng Serif cho Bài Đọc và Sans-serif cho Hướng dẫn
+            if (lesson.type === "reading") {
+                passageBox.classList.add('article-content');
+            } else {
+                passageBox.classList.remove('article-content');
+            }
+
+            if (lesson.type === "vocabulary") {
+                document.getElementById('left-heading').innerText = "DANH SÁCH TỪ VỰNG";
+                
+                // Kiểm tra xem học viên đã làm câu nào chưa để quyết định làm mờ
+                const hasAnswered = lesson.studentAnswers.some(ans => ans !== null) && !isGlobalSubmitted;
+                const overlayClasses = hasAnswered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none';
+
+                let vocabHtml = `
+                    <div class="relative rounded-xl">
+                        <div id="vocab-blur-overlay" class="absolute -inset-2 bg-white/70 backdrop-blur-[6px] z-10 flex flex-col items-center justify-center ${overlayClasses} transition-all duration-300 rounded-2xl">
+                            <div class="bg-white p-8 rounded-[2rem] shadow-lg flex flex-col items-center border-2 border-indigo-100 text-center mx-4 max-w-sm">
+                                <span class="text-5xl mb-4">🙈</span>
+                                <p class="text-2xl font-bold text-indigo-900 mb-2">Đang làm bài</p>
+                                <p class="text-[1.1rem] font-medium text-slate-600 mb-6 leading-snug">Danh sách từ vựng đã được che lại để giúp bạn tự nhớ từ tốt hơn.</p>
+                                <button onclick="unblurVocab()" class="px-6 py-2.5 bg-indigo-50 text-indigo-700 font-bold rounded-full hover:bg-indigo-600 hover:text-white transition-colors border border-indigo-200">Xem lại từ vựng</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                `;
+                lesson.vocabList.forEach(v => {
+                    vocabHtml += `
+                        <div class="flex items-center justify-between p-4 bg-white rounded-xl border-2 border-indigo-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all">
+                            <div class="text-[1.05rem] leading-snug">
+                                <span class="font-bold text-indigo-900">${v.word}</span> 
+                                <span class="text-slate-500 font-medium ml-1">${v.ipa}</span> 
+                                <span class="text-orange-600 font-bold italic ml-1">(${v.type})</span>
+                                <span class="font-bold text-slate-800 ml-1">: ${v.meaning}</span>
+                            </div>
+                            <button onclick="speak('${v.word.replace(/'/g, "\\'")}')" class="ml-3 p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors flex-shrink-0" title="Nghe phát âm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                            </button>
+                        </div>
+                    `;
+                });
+                vocabHtml += `</div></div>`;
+                passageBox.innerHTML = vocabHtml;
+            } else if (lesson.type === "reading") {
+                document.getElementById('left-heading').innerText = "NỘI DUNG BÀI ĐỌC";
+                
+                let vocabHtml = '';
+                if (lesson.newVocab && lesson.newVocab.length > 0) {
+                    vocabHtml = `
+                        <div class="mt-8 pt-8 border-t-2 border-indigo-200">
+                            <h3 class="text-xl font-bold text-indigo-900 mb-6 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253"></path></svg>
+                                TỪ VỰNG MỚI TRONG BÀI
+                            </h3>
+                            <div class="space-y-3">
+                                ${lesson.newVocab.map((v, idx) => `
+                                    <div class="flex items-center justify-between p-3 bg-white rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition-all">
+                                        <div class="text-[1.1rem]">
+                                            <span class="font-bold text-slate-500 mr-2">${idx + 1}.</span>
+                                            <span class="font-bold text-indigo-700">${v.word}</span> 
+                                            <span class="text-slate-500 font-medium ml-1">(${v.ipa})</span> 
+                                            <span class="text-orange-600 font-bold italic ml-1">${v.type}</span>
+                                            <span class="font-bold text-slate-800 ml-1">: ${v.meaning}</span>
+                                        </div>
+                                        <button onclick="speak('${v.word.replace(/'/g, "\\'")}')" class="ml-4 p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-600 hover:text-white transition-colors flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                passageBox.innerHTML = `
+                    <div class="bg-indigo-50/60 p-6 md:p-8 rounded-[2rem] border-2 border-indigo-100 shadow-sm">
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-6 text-center">${lesson.passageTitle}</h2>
+                        <div class="space-y-4 text-slate-800 text-[1.15rem] leading-[2rem] text-justify font-medium">
+                            ${lesson.passageContent.map(p => `<p>${p}</p>`).join('')}
+                        </div>
+                        ${vocabHtml}
+                    </div>`;
+            } else if (lesson.type === "reflex") {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN";
+                passageBox.innerHTML = `
+                    <div class="bg-orange-50 p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm">
+                        <p class="text-slate-800 font-bold text-[1.35rem] leading-snug mb-5">Bài tập luyện phản xạ từ vựng.</p>
+                        <ul class="text-slate-700 font-bold space-y-4 ml-6 list-disc text-[1.15rem]">
+                            <li>Hệ thống chia làm 3 vòng (Round), mỗi vòng 25 từ ngẫu nhiên không trùng lặp.</li>
+                            <li>Ở mỗi câu, màn hình sẽ hiển thị nghĩa tiếng Việt của từ.</li>
+                            <li>Bạn có <strong class="text-slate-800 font-bold">5 giây</strong> để đọc và chọn đáp án chính xác.</li>
+                            <li>Hết 5 giây, hệ thống tự động đánh sai và chuyển sang câu tiếp theo.</li>
+                        </ul>
+                    </div>`;
+            } else if (lesson.type === "dictation") {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN BÀI NGHE";
+                passageBox.innerHTML = `
+                    <div class="bg-[#fdfbf7] p-8 rounded-[2rem] border border-orange-100 shadow-sm">
+                        <p class="text-slate-800 font-bold text-[1.35rem] leading-snug mb-5">Bài tập luyện nghe (Dictation).</p>
+                        <ul class="text-slate-700 font-bold space-y-4 ml-6 list-disc text-[1.15rem]">
+                            <li>Sử dụng <strong class="text-slate-800 font-bold">thanh phát âm thanh (Player)</strong> ở cột bên phải tương ứng với từng bài để nghe đoạn hội thoại.</li>
+                            <li>Nghe kỹ và điền từ còn thiếu vào các ô trống dạng hạt đậu.</li>
+                            <li>Bạn có thể bấm dừng, kéo thanh thời gian (tua đi tua lại) trên thanh phát để nghe rõ từng câu.</li>
+                            <li>Bạn có thể chọn các mức tốc độ (Chuẩn, 0.8x, 0.6x) ngay dưới Player.</li>
+                            <li>Khi đã hoàn tất, nhấn "Nộp Toàn Bộ Bài Làm" để kiểm tra đáp án.</li>
+                        </ul>
+                    </div>`;
+            }
+
+            const contentBox = document.getElementById('content-box');
+            contentBox.innerHTML = '';
+            document.getElementById('right-title').innerText = isGlobalSubmitted ? "KẾT QUẢ CHI TIẾT" : "PHẦN LÀM BÀI";
+
+            if (lesson.type === "reflex" && !isGlobalSubmitted) {
+                if (!lesson.isStarted) {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center fade-in">
+                            <h2 class="text-[2rem] md:text-[2.5rem] font-bold text-[#3730a3] mb-6 uppercase tracking-wide">Sẵn sàng luyện phản xạ?</h2>
+                            <p class="text-[#475569] mb-12 text-xl font-bold">Bạn sẽ có tối đa 5 giây cho mỗi từ.</p>
+                            <button onclick="startReflexGame()" class="px-14 py-4 bg-[#5850ec] text-white font-bold text-xl rounded-[2rem] hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase">
+                                Bắt đầu ngay
+                            </button>
+                        </div>
+                    `;
+                } else if (lesson.isIntermission) {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center bg-indigo-50/50 rounded-[2rem] border-2 border-indigo-100 fade-in">
+                            <span class="text-7xl mb-6">🏆</span>
+                            <h2 class="text-3xl font-extrabold text-[#3730a3] mb-4 uppercase">Hoàn thành Round ${lesson.currentRound + 1}!</h2>
+                            <p class="text-indigo-800 text-lg font-bold mb-10">Bạn đã xuất sắc vượt qua ${lesson.currentRound + 1}/3 vòng.</p>
+                            <button onclick="startNextRound()" class="px-12 py-4 bg-[#5850ec] text-white font-bold text-xl rounded-[2rem] hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase">
+                                Bắt đầu Round ${lesson.currentRound + 2}
+                            </button>
+                        </div>
+                    `;
+                } else if (lesson.currentIndex < 25) {
+                    const q = lesson.rounds[lesson.currentRound][lesson.currentIndex];
+                    contentBox.innerHTML = `
+                        <div class="bg-white p-8 rounded-[2rem] border border-indigo-100 shadow-md fade-in">
+                            <div class="flex justify-between items-center mb-10">
+                                <span class="text-2xl font-bold text-slate-800">Round ${lesson.currentRound + 1} - Câu ${lesson.currentIndex + 1} / 25</span>
+                                <div class="flex items-center gap-3 text-orange-600 font-bold text-xl bg-orange-50 px-5 py-2.5 rounded-full border-2 border-orange-200">
+                                    <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span id="reflex-timer">${reflexTimeLeft}s</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-center mb-12 mt-4 px-4">
+                                <h3 class="text-4xl font-normal text-black text-center leading-snug">${q.q}</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 px-2 md:px-8">
+                                ${q.options.map((opt, oi) => `
+                                    <button onclick="handleReflexAnswer('${String.fromCharCode(65 + oi)}')" class="py-6 px-8 bg-white border border-gray-400 rounded-[1.5rem] text-left hover:border-indigo-500 hover:shadow-md transition-all text-2xl font-normal text-black flex items-center gap-6">
+                                        <div class="w-6 h-6 rounded-full border border-gray-400 flex-shrink-0 flex items-center justify-center bg-white"></div>
+                                        ${String.fromCharCode(65 + oi)}. ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center bg-emerald-50 rounded-[2rem] border-2 border-emerald-100 fade-in">
+                            <span class="text-7xl mb-6">🎉</span>
+                            <h2 class="text-3xl font-extrabold text-emerald-900 mb-4 uppercase">Đã hoàn thành 3 Round!</h2>
+                            <p class="text-emerald-800 text-lg font-bold">Bạn đã hoàn thành tổng cộng 75 câu hỏi phản xạ.<br>Vui lòng ấn "Nộp Toàn Bộ Bài Làm" ở dưới cùng để xem kết quả chi tiết.</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            if (lesson.type === "dictation") {
+                let blankIdx = 0;
+                let questionNumber = 1;
+
+                lesson.parts.forEach((part, partIndex) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = "bg-white p-6 md:p-8 rounded-[2rem] border shadow-sm fade-in mb-8 last:mb-0";
+                    
+                    // Giao diện Thanh Player âm thanh tích hợp giải mã Link Google Drive
+                    wrapper.innerHTML = `
+                        <div class="flex flex-col items-center justify-center mb-10 border-b border-gray-100 pb-8">
+                            <h4 class="text-[1.35rem] font-bold text-[#6052FF] bg-white border-[2.5px] border-[#6052FF] px-8 py-2.5 rounded-full mb-8 shadow-sm inline-block">${part.title}</h4>
+                            <div class="w-full max-w-md bg-[#fffdf3] p-1 rounded-full border-[2.5px] border-[#fef0c7] shadow-sm flex flex-col items-center justify-center custom-audio-wrapper">
+                                <audio id="audio-${partIndex}" controls preload="metadata">
+                                    <source src="${getDirectAudioLink(part.audioSrc)}" type="audio/mp4">
+                                    <source src="${getDirectAudioLink(part.audioSrc)}" type="video/mp4">
+                                    Trình duyệt của bạn không hỗ trợ thẻ audio.
+                                </audio>
+                            </div>
+                            
+                            <!-- Speed Controls -->
+                            <div class="flex items-center justify-center gap-3 mt-5 mb-2">
+                                <span class="text-sm font-bold text-slate-500 mr-1">Tốc độ:</span>
+                                <button onclick="changeAudioSpeed('audio-${partIndex}', 1, this)" class="speed-btn px-4 py-1.5 rounded-full text-sm font-bold transition-colors bg-indigo-600 text-white border border-indigo-600 shadow-sm">Chuẩn</button>
+                                <button onclick="changeAudioSpeed('audio-${partIndex}', 0.8, this)" class="speed-btn px-4 py-1.5 rounded-full text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shadow-sm">0.8x</button>
+                                <button onclick="changeAudioSpeed('audio-${partIndex}', 0.6, this)" class="speed-btn px-4 py-1.5 rounded-full text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shadow-sm">0.6x</button>
+                            </div>
+                            
+                            <p class="text-sm text-slate-500 font-medium mt-3 italic">* Sử dụng thanh cuộn trên Player để kéo/tua âm thanh *</p>
+                        </div>
+                        <div class="space-y-8 text-lg text-slate-800" id="dictation-content-${partIndex}"></div>
+                    `;
+                    contentBox.appendChild(wrapper);
+                    
+                    const dictationContent = document.getElementById(`dictation-content-${partIndex}`);
+                    
+                    part.content.forEach((line) => {
+                        const lineDiv = document.createElement('div');
+                        lineDiv.className = "flex gap-4 items-start pb-4 border-b border-gray-100 last:border-0";
+                        
+                        let speakerBadge = `<div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl text-white ${line.speaker === 'A' ? 'bg-indigo-500' : 'bg-pink-500'} shadow-sm">${line.speaker}</div>`;
+                        
+                        let textHtml = line.text;
+                        if (line.blanks && line.blanks.length > 0) {
+                            line.blanks.forEach((correct) => {
+                                const val = lesson.studentAnswers[blankIdx] || "";
+                                
+                                // Giao diện nhập liệu
+                                if (!isGlobalSubmitted) {
+                                    textHtml = textHtml.replace('{blank}', `
+                                        <div class="relative inline-block mx-1 align-middle my-1 w-[320px]">
+                                            <span class="absolute left-4 top-1/2 transform -translate-y-1/2 font-bold text-[#4338ca] text-[1.15rem] z-10 pointer-events-none">${questionNumber})</span>
+                                            <input type="text" id="d-input-${blankIdx}" class="dictation-input w-full" placeholder="Gõ câu trả lời..." value="${val}">
+                                        </div>
+                                    `);
+                                } else {
+                                    const isCorrect = isCorrectText(val, correct);
+                                    if (isCorrect) {
+                                        textHtml = textHtml.replace('{blank}', `
+                                            <span class="inline-block px-4 py-2 mx-1 my-2 bg-emerald-50 text-emerald-700 border-2 border-emerald-400 rounded-full font-bold align-middle">
+                                                <span class="text-slate-800 mr-1">${questionNumber})</span> ${val} <span class="text-emerald-500 ml-1 text-xl">✅</span>
+                                            </span>
+                                        `);
+                                    } else {
+                                        textHtml = textHtml.replace('{blank}', `
+                                            <div class="inline-block my-2 p-3 bg-red-50 border-2 border-red-300 rounded-3xl mx-1 align-middle min-w-[320px]">
+                                                <div class="text-sm font-bold text-red-500 mb-1 border-b border-red-200 pb-1">
+                                                    <span class="text-slate-800 font-bold mr-1">${questionNumber})</span> ❌ Câu trả lời của bạn:
+                                                </div>
+                                                <div class="mb-3 mt-2 font-bold text-slate-800 text-center">${val || '(Trống)'}</div>
+                                                <div class="text-sm font-bold text-emerald-600 border-t border-red-200 pt-2 text-center uppercase">Đáp án chuẩn:</div>
+                                                <div class="font-bold text-emerald-700 text-center text-[1.1rem] mt-1">${correct}</div>
+                                            </div>
+                                        `);
+                                    }
+                                }
+                                blankIdx++;
+                                questionNumber++;
+                            });
+                        }
+                        
+                        lineDiv.innerHTML = `${speakerBadge}<div class="flex-grow pt-1 leading-loose font-medium text-[1.2rem] text-slate-700">${textHtml}</div>`;
+                        dictationContent.appendChild(lineDiv);
+                    });
+                });
+                
+                return;
+            }
+
+            if (lesson.questions && lesson.questions.length > 0) {
+                lesson.questions.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = "fade-in transition-all p-8 bg-white rounded-[2rem] border shadow-sm mb-6";
+
+                    if (lesson.type === "mcq" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                        const userSel = lesson.studentAnswers[i];
+                        if (!isGlobalSubmitted) {
+                            div.innerHTML = `<p class="text-[1.35rem] font-bold text-slate-800 mb-6 leading-snug">${i+1}. ${item.q}</p><div class="grid grid-cols-1 gap-3">${item.options.map((opt, oi) => `<label class="flex items-center gap-4 p-4 border-2 rounded-2xl cursor-pointer hover:bg-indigo-50 transition-all shadow-sm"><input type="radio" name="q${i}" value="${String.fromCharCode(65 + oi)}" ${userSel === String.fromCharCode(65 + oi) ? 'checked' : ''} class="w-5 h-5 accent-indigo-600" onchange="handleQuizInteraction()"><span class="text-gray-800 font-bold text-lg">${String.fromCharCode(65 + oi)}. ${opt}</span></label>`).join('')}</div>`;
+                        } else {
+                            const isCorrect = userSel === item.ans;
+                            const iconHTML = isCorrect ? `✅` : `❌`;
+                            div.classList.add(isCorrect ? 'correct-bg' : 'wrong-bg');
+                            div.innerHTML = `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-2xl mt-1">${iconHTML}</span>
+                                    <div class="flex-grow">
+                                        <p class="text-[1.35rem] font-bold text-slate-800 mb-5 leading-snug">${i+1}. ${item.q}</p>
+                                        <div class="grid grid-cols-1 gap-2">${item.options.map((opt, oi) => {const char = String.fromCharCode(65 + oi); return `<div class="p-3 border-2 rounded-xl text-lg ${item.ans === char ? 'bg-green-50 border-green-500 font-bold text-green-700' : (userSel === char ? 'bg-red-50 border-red-500 text-red-700' : 'bg-white opacity-40')}">${char}. ${opt}</div>`}).join('')}</div>
+                                        <p class="mt-4 text-sm font-bold text-indigo-800">Ghi chú: ${item.exp}</p>
+                                    </div>
+                                </div>`;
+                        }
+                    }
+                    contentBox.appendChild(div);
+                });
+            } else if (lesson.type === "reflex" && isGlobalSubmitted && lesson.rounds) {
+                lesson.rounds.forEach((round, rIndex) => {
+                    const roundHeader = document.createElement('div');
+                    roundHeader.className = "flex items-center gap-4 mb-6 mt-10";
+                    roundHeader.innerHTML = `<h3 class="text-2xl font-bold text-indigo-900 uppercase tracking-wider">ROUND ${rIndex + 1}</h3><div class="h-px bg-indigo-200 flex-grow"></div>`;
+                    contentBox.appendChild(roundHeader);
+
+                    round.forEach((item, i) => {
+                        const flatIndex = rIndex * 25 + i;
+                        const div = document.createElement('div');
+                        div.className = "fade-in transition-all p-8 bg-white rounded-[2rem] border shadow-sm mb-6";
+                        const userSel = lesson.studentAnswers[flatIndex];
+                        const isCorrect = userSel === item.ans;
+                        const iconHTML = isCorrect ? `✅` : `❌`;
+                        div.classList.add(isCorrect ? 'correct-bg' : 'wrong-bg');
+                        div.innerHTML = `
+                            <div class="flex items-start gap-4">
+                                <span class="text-2xl mt-1">${iconHTML}</span>
+                                <div class="flex-grow">
+                                    <p class="text-[1.35rem] font-bold text-slate-800 mb-5 leading-snug">${i+1}. ${item.q}</p>
+                                    <div class="grid grid-cols-1 gap-2">${item.options.map((opt, oi) => {const char = String.fromCharCode(65 + oi); return `<div class="p-3 border-2 rounded-xl text-lg ${item.ans === char ? 'bg-green-50 border-green-500 font-bold text-green-700' : (userSel === char ? 'bg-red-50 border-red-500 text-red-700' : 'bg-white opacity-40')}">${char}. ${opt}</div>`}).join('')}</div>
+                                    <p class="mt-4 text-sm font-bold text-indigo-800">Ghi chú: ${item.exp}</p>
+                                </div>
+                            </div>`;
+                        contentBox.appendChild(div);
+                    });
+                });
+            }
+        }
+
+        // Hàm hiển thị màn hình khóa/kết thúc
+        function showFinalScreen(score, isRevisit) {
+            document.querySelector('nav').classList.add('hidden');
+            document.getElementById('main-container').classList.add('hidden');
+            document.getElementById('main-footer').classList.add('hidden');
+            
+            const finalScreen = document.getElementById('final-screen');
+            finalScreen.classList.remove('hidden');
+            finalScreen.classList.add('flex');
+            
+            document.getElementById('final-score-display').innerText = score;
+
+            if (isRevisit) {
+                const savedName = localStorage.getItem('toeic_session9_name') || "Bạn";
+                document.getElementById('final-title').innerText = "BẠN ĐÃ LÀM BÀI NÀY RỒI!";
+                document.getElementById('final-subtitle').innerText = `Học viên: ${savedName} đã nộp bài trên thiết bị này. Không thể làm lại.`;
+            } else {
+                document.getElementById('final-title').innerText = "ĐÃ NỘP BÀI THÀNH CÔNG!";
+                document.getElementById('final-subtitle').innerText = "Kết quả của bạn đã được ghi nhận lên hệ thống.";
+            }
+        }
+
+        function handleGlobalSubmit() {
+            const name = document.getElementById('user-name').value.trim();
+            if(!name) { alert("VUI LÒNG NHẬP HỌ VÀ TÊN!"); return; }
+            saveCurrentState();
+            
+            clearInterval(reflexTimerInterval);
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            // Dừng mọi audio element đang phát nếu có
+            document.querySelectorAll('audio').forEach(audio => {
+                audio.pause();
+            });
+            
+            isGlobalSubmitted = true;
+            
+            // Tính toán điểm số toàn bộ bài thi
+            let totalScore = 0;
+            let totalQs = 0;
+            lessons.forEach(lesson => {
+                if (lesson.type === "mcq" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                    if(!lesson.questions) return;
+                    lesson.questions.forEach((q, i) => {
+                        totalQs++;
+                        if (lesson.studentAnswers[i] === q.ans) totalScore++;
+                    });
+                } else if (lesson.type === "reflex") {
+                    if(!lesson.rounds) return;
+                    lesson.rounds.forEach((round, rIndex) => {
+                        round.forEach((q, qIndex) => {
+                            totalQs++;
+                            const flatIndex = rIndex * 25 + qIndex;
+                            if (lesson.studentAnswers[flatIndex] === q.ans) totalScore++;
+                        });
+                    });
+                } else if (lesson.type === "dictation") {
+                     let blankIdx = 0;
+                     lesson.parts.forEach(part => {
+                         part.content.forEach(line => {
+                             if (line.blanks) {
+                                 line.blanks.forEach((ansString) => {
+                                     totalQs++;
+                                     const val = lesson.studentAnswers[blankIdx] || "";
+                                     if (isCorrectText(val, ansString)) totalScore++;
+                                     blankIdx++;
+                                 });
+                             }
+                         });
+                     });
+                }
+            });
+
+            const finalScore = `${totalScore} / ${totalQs}`;
+
+            // Lưu dấu ấn vào trình duyệt (localStorage) để khóa thiết bị
+            localStorage.setItem('toeic_session9_submitted', 'true');
+            localStorage.setItem('toeic_session9_score', finalScore);
+            localStorage.setItem('toeic_session9_name', name);
+
+            // Hiển thị màn hình kết thúc
+            showFinalScreen(finalScore, false);
+
+            emailjs.send('Datha_10090507', 'template_h1hch87', { student_name: name, score: finalScore, test_name: "Session 1 Final" });
+        }
+
+        window.onload = () => {
+            // Kiểm tra xem trình duyệt này đã từng nộp bài chưa
+            if (localStorage.getItem('toeic_session9_submitted') === 'true') {
+                const savedScore = localStorage.getItem('toeic_session9_score') || "? / ?";
+                showFinalScreen(savedScore, true); // Chặn ngay lập tức
+            } else {
+                renderView(); // Nếu chưa thì cho phép làm bài bình thường
+            }
+        };
+    </script>
+</body>
+</html>
